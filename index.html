@@ -1,0 +1,3314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Terra Fértil • Inteligência Comercial &amp; Carteira</title>
+
+  <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Terra Fértil">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .ent-panel {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .table-container::-webkit-scrollbar { width: 6px; height: 6px; }
+    .table-container::-webkit-scrollbar-track { background: #f8fafc; }
+    .table-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .table-container::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Sidebar active item */
+    .nav-item-active {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.03) 100%);
+      border-left: 3px solid #10b981;
+      color: #ffffff;
+    }
+
+    @media (max-width: 768px) {
+      #secao-carteira table colgroup, #secao-carteira table thead { display: none !important; }
+      #secao-carteira table, #secao-carteira table tbody { display: block !important; width: 100% !important; }
+      #secao-carteira table tr {
+        display: block !important;
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 1rem !important;
+        padding: 1rem !important;
+        margin-bottom: 0.9rem !important;
+        box-shadow: 0 2px 5px -1px rgba(0, 0, 0, 0.06) !important;
+      }
+      #secao-carteira table td {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: flex-start !important;
+        padding: 0.45rem 0 !important;
+        border-bottom: 1px dashed #f1f5f9 !important;
+        font-size: 0.85rem !important;
+        text-align: right !important;
+        width: 100% !important;
+      }
+      #secao-carteira table td:last-child { border-bottom: none !important; padding-top: 0.6rem !important; justify-content: flex-end !important; }
+      #secao-carteira table td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: #475569;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        text-align: left;
+        margin-right: 0.85rem;
+        flex-shrink: 0;
+      }
+    }
+
+    body.dark-mode { background-color: #0b1120 !important; color: #f1f5f9 !important; }
+    body.dark-mode .ent-panel, body.dark-mode .bg-white { background-color: #111827 !important; color: #f1f5f9 !important; border-color: #1f2937 !important; }
+    body.dark-mode .bg-slate-50, body.dark-mode .bg-slate-100 { background-color: #0f172a !important; color: #e2e8f0 !important; border-color: #1e293b !important; }
+    body.dark-mode input, body.dark-mode select, body.dark-mode textarea { background-color: #1e293b !important; color: #f8fafc !important; border-color: #334155 !important; }
+    body.dark-mode .text-slate-800, body.dark-mode .text-slate-900, body.dark-mode .text-slate-700 { color: #f1f5f9 !important; }
+    body.dark-mode .text-slate-600, body.dark-mode .text-slate-500 { color: #94a3b8 !important; }
+    body.dark-mode tr:hover { background-color: #1e293b !important; }
+  </style>
+</head>
+<body class="min-h-screen flex bg-slate-50 text-slate-900">
+
+  <!-- Menu Lateral Corporativo (Sidebar) -->
+  <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-[#0b1120] text-slate-300 border-r border-slate-800/80 z-40">
+    <!-- Cabeçalho da Marca -->
+    <div class="h-16 px-5 flex items-center gap-3 border-b border-slate-800/80">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-extrabold text-sm shadow-md">
+        TF
+      </div>
+      <div class="min-w-0">
+        <div class="text-sm font-extrabold text-white tracking-tight truncate">TERRA FÉRTIL</div>
+        <div class="text-[10px] font-semibold uppercase tracking-widest text-emerald-400">Inteligência Comercial</div>
+      </div>
+    </div>
+
+    <!-- Navegação Principal -->
+    <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto text-xs font-medium">
+      <div class="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Gestão Comercial</div>
+
+      <a href="#secao-carteira" class="nav-item-active flex items-center gap-3 px-3 py-2.5 rounded-r-lg transition">
+        <i class="fa-solid fa-users-viewfinder w-4 text-center text-emerald-400"></i>
+        <span>Carteira &amp; Prospecção</span>
+      </a>
+
+      <a href="#secao-produtos" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+        <i class="fa-solid fa-ranking-star w-4 text-center text-slate-400"></i>
+        <span>Produtos Campeões</span>
+      </a>
+
+      <a href="#secao-analise" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
+        <i class="fa-solid fa-chart-pie w-4 text-center text-slate-400"></i>
+        <span>Sazonalidade &amp; Mix</span>
+      </a>
+
+      <button onclick="abrirModalCampanha()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800/60 transition cursor-pointer">
+        <span class="flex items-center gap-3">
+          <i class="fa-brands fa-whatsapp w-4 text-center text-emerald-400"></i>
+          <span>Lista Prospecção</span>
+        </span>
+        <span id="badgeQtdCampanha" class="bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <div class="pt-5 px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Bases de Dados (Importação)</div>
+
+      <button onclick="abrirModalImportacao('anterior')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <span class="flex items-center gap-2.5 truncate">
+          <i class="fa-solid fa-file-excel w-4 text-center text-amber-400"></i>
+          <span class="truncate">Vendas Ano Anterior</span>
+        </span>
+        <span id="badgeQtdAnterior" class="bg-slate-800 text-amber-300 border border-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <button onclick="abrirModalImportacao('atual')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <span class="flex items-center gap-2.5 truncate">
+          <i class="fa-solid fa-file-excel w-4 text-center text-sky-400"></i>
+          <span class="truncate">Vendas Ano Atual</span>
+        </span>
+        <span id="badgeQtdAtual" class="bg-slate-800 text-sky-300 border border-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <button onclick="abrirModalCarteira('anterior')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <span class="flex items-center gap-2.5 truncate">
+          <i class="fa-solid fa-clock-rotate-left w-4 text-center text-violet-400"></i>
+          <span class="truncate">Carteira Anterior</span>
+        </span>
+        <span id="badgeQtdCarteiraAnterior" class="bg-slate-800 text-violet-300 border border-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <button onclick="abrirModalCarteira('atual')" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <span class="flex items-center gap-2.5 truncate">
+          <i class="fa-solid fa-address-book w-4 text-center text-purple-400"></i>
+          <span class="truncate">Carteira Atual</span>
+        </span>
+        <span id="badgeQtdCarteiraOficial" class="bg-slate-800 text-purple-300 border border-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <button onclick="abrirModalEstoque()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition cursor-pointer">
+        <span class="flex items-center gap-2.5 truncate">
+          <i class="fa-solid fa-boxes-stacked w-4 text-center text-indigo-400"></i>
+          <span class="truncate">Estoque Atual</span>
+        </span>
+        <span id="badgeQtdEstoque" class="bg-slate-800 text-indigo-300 border border-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+      </button>
+
+      <div class="pt-5 px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Sistema &amp; Segurança</div>
+
+      <div class="px-2 grid grid-cols-2 gap-1.5">
+        <button onclick="exportarBackup()" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-[11px] font-semibold transition cursor-pointer" title="Salvar backup em arquivo JSON">
+          <i class="fa-solid fa-floppy-disk text-emerald-400"></i> Backup
+        </button>
+        <button onclick="document.getElementById('inputRestaurar').click()" class="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white text-[11px] font-semibold transition cursor-pointer" title="Restaurar arquivo de backup">
+          <i class="fa-solid fa-cloud-arrow-up text-amber-400"></i> Restaurar
+        </button>
+        <input type="file" id="inputRestaurar" accept=".json" class="hidden" onchange="restaurarBackup(event)">
+      </div>
+    </nav>
+
+    <!-- Rodapé da Unidade -->
+    <div class="p-4 border-t border-slate-800/80 bg-slate-950/50">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div class="text-[11px]">
+          <div class="font-bold text-slate-200">Unidade Guaraciaba Loja 4</div>
+          <div class="text-slate-500 text-[10px]">Integração Siagri Ativa</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Área Principal -->
+  <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+
+    <!-- Cabeçalho Superior Limpo -->
+    <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="lg:hidden w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold flex items-center justify-center text-xs shrink-0">TF</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 text-[11px] text-slate-400 font-medium">
+            <span>Comercial</span>
+            <i class="fa-solid fa-chevron-right text-[8px]"></i>
+            <span>Inteligência &amp; Carteira</span>
+            <i class="fa-solid fa-chevron-right text-[8px]"></i>
+            <span class="text-emerald-700 font-semibold">Unidade Guaraciaba Loja 4</span>
+          </div>
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">Painel de Prospecção, Carteira de Clientes &amp; Estoque</h1>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas do Cabeçalho -->
+      <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+        <button onclick="abrirModalCampanha()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+          <i class="fa-brands fa-whatsapp text-sm"></i>
+          <span class="hidden sm:inline">Lista Prospecção</span>
+        </button>
+
+        <button onclick="exportarCSVProspeccao()" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Exportar lista filtrada para Excel/CSV">
+          <i class="fa-solid fa-file-csv text-emerald-600"></i>
+          <span class="hidden md:inline">Exportar CSV</span>
+        </button>
+
+        <button onclick="toggleModoEscuro()" id="btnModoEscuro" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5 cursor-pointer" title="Alternar tema claro/escuro">
+          <i class="fa-solid fa-moon"></i>
+          <span class="hidden xl:inline">Tema</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="max-w-full w-full mx-auto px-3 sm:px-6 py-5 space-y-5 flex-1">
+
+      <!-- 1. Faixa Compacta de Importação das 5 Bases -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
+        <div onclick="abrirModalImportacao('anterior')" class="ent-panel rounded-xl p-3 border border-slate-200 hover:border-amber-400 cursor-pointer transition flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 group-hover:bg-amber-500 group-hover:text-white flex items-center justify-center text-sm shrink-0 transition">
+            <i class="fa-solid fa-file-excel"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Base 01 • Histórico</span>
+            <span class="text-xs font-extrabold text-slate-900 truncate block">Vendas Ano Anterior</span>
+          </div>
+        </div>
+
+        <div onclick="abrirModalImportacao('atual')" class="ent-panel rounded-xl p-3 border border-slate-200 hover:border-sky-400 cursor-pointer transition flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white flex items-center justify-center text-sm shrink-0 transition">
+            <i class="fa-solid fa-file-excel"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Base 02 • Realizado</span>
+            <span class="text-xs font-extrabold text-slate-900 truncate block">Vendas Ano Atual</span>
+          </div>
+        </div>
+
+        <div onclick="abrirModalCarteira('anterior')" class="ent-panel rounded-xl p-3 border border-slate-200 hover:border-violet-400 cursor-pointer transition flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-lg bg-violet-50 text-violet-700 group-hover:bg-violet-600 group-hover:text-white flex items-center justify-center text-sm shrink-0 transition">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Base 03 • Comparativo</span>
+            <span class="text-xs font-extrabold text-slate-900 truncate block">Carteira Anterior</span>
+          </div>
+        </div>
+
+        <div onclick="abrirModalCarteira('atual')" class="ent-panel rounded-xl p-3 border border-slate-200 hover:border-purple-400 cursor-pointer transition flex items-center gap-3 group">
+          <div class="w-9 h-9 rounded-lg bg-purple-50 text-purple-700 group-hover:bg-purple-600 group-hover:text-white flex items-center justify-center text-sm shrink-0 transition">
+            <i class="fa-solid fa-address-book"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Base 04 • Lista Oficial</span>
+            <span class="text-xs font-extrabold text-slate-900 truncate block">Carteira Atual</span>
+          </div>
+        </div>
+
+        <div onclick="abrirModalEstoque()" class="ent-panel rounded-xl p-3 border border-slate-200 hover:border-indigo-400 cursor-pointer transition flex items-center gap-3 group col-span-2 sm:col-span-1">
+          <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-700 group-hover:bg-indigo-600 group-hover:text-white flex items-center justify-center text-sm shrink-0 transition">
+            <i class="fa-solid fa-boxes-stacked"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">Base 05 • Saldo Físico</span>
+            <span class="text-xs font-extrabold text-slate-900 truncate block">Estoque Atual</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Indicadores Executivos (KPIs) -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="ent-panel p-4 rounded-xl">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Clientes na Carteira</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-2 tabular-nums" id="kpi-clientes">0</div>
+          <div class="text-[11px] text-emerald-700 font-medium mt-1" id="kpi-clientes-sub">Importe a planilha para iniciar</div>
+        </div>
+
+        <div class="ent-panel p-4 rounded-xl">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Oportunidades de Recompra</span>
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          </div>
+          <div class="text-2xl font-extrabold text-amber-600 mt-2 tabular-nums" id="kpi-oportunidades">0</div>
+          <div class="text-[11px] text-slate-500 mt-1" id="kpi-oportunidades-sub">Compraram no período e estão pendentes</div>
+        </div>
+
+        <div class="ent-panel p-4 rounded-xl">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Faturamento Ano Anterior</span>
+            <i class="fa-solid fa-sack-dollar text-slate-300 text-xs"></i>
+          </div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-2 tabular-nums" id="kpi-fat-anterior">R$ 0,00</div>
+          <div class="text-[11px] text-indigo-600 font-medium mt-1" id="kpi-fat-anterior-sub">Base histórica filtrada</div>
+        </div>
+
+        <div class="ent-panel p-4 rounded-xl bg-gradient-to-br from-white to-sky-50/40">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-500">Faturamento Ano Atual</span>
+            <i class="fa-solid fa-arrow-trend-up text-sky-600 text-xs"></i>
+          </div>
+          <div class="text-2xl font-extrabold text-sky-700 mt-2 tabular-nums" id="kpi-fat-atual">R$ 0,00</div>
+          <div class="text-[11px] text-slate-500 mt-1" id="kpi-fat-atual-sub">Realizado no ano corrente</div>
+        </div>
+      </section>
+
+      <!-- 3. Painel Principal da Carteira (Filtros + Tabela Centralizada) -->
+      <section id="secao-carteira" class="ent-panel rounded-xl overflow-hidden flex flex-col">
+
+        <!-- Cabeçalho da Tabela + Status das Bases -->
+        <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 bg-white">
+          <div class="flex items-center gap-2.5">
+            <h2 id="tituloTabelaCarteira" class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-bullseye text-emerald-600"></i> Carteira de Prospecção, Movimentação &amp; Estoque
+            </h2>
+            <span id="badgeContagemTabela" class="text-[11px] bg-slate-100 border border-slate-200 px-2.5 py-0.5 rounded-full font-bold text-slate-700 tabular-nums">0 clientes</span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="badgeStatusCarteiraAnteriorTabela" onclick="abrirModalCarteira('anterior')" class="text-[11px] bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-200 px-2.5 py-1 rounded-full font-semibold cursor-pointer transition">
+              <i class="fa-solid fa-clock-rotate-left text-violet-600"></i> Carteira Anterior: Não carregada
+            </span>
+            <span id="badgeStatusCarteiraTabela" onclick="abrirModalCarteira('atual')" class="text-[11px] bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-full font-semibold cursor-pointer transition">
+              <i class="fa-solid fa-address-book text-purple-600"></i> Carteira Atual: Não carregada
+            </span>
+            <span id="badgeStatusEstoqueTabela" onclick="abrirModalEstoque()" class="text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-full font-semibold cursor-pointer transition">
+              <i class="fa-solid fa-boxes-stacked text-indigo-600"></i> Estoque: Não carregado
+            </span>
+          </div>
+        </div>
+
+        <!-- Linha de Segmentação por Linha de Produto -->
+        <div class="px-5 py-2.5 bg-slate-50/70 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto text-xs">
+          <span class="text-slate-400 font-bold uppercase tracking-wider text-[10px] whitespace-nowrap mr-1">Linha de Produto:</span>
+          <button onclick="selecionarCategoria('')" id="chipCat_todas" class="chip-cat px-3 py-1 rounded-md border border-emerald-900 bg-emerald-800 text-white font-bold whitespace-nowrap transition cursor-pointer">
+            📦 Todas as Linhas
+          </button>
+          <button onclick="selecionarCategoria('DEFENSIVO')" id="chipCat_DEFENSIVO" class="chip-cat px-3 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-rose-50 text-slate-700 font-semibold whitespace-nowrap transition cursor-pointer">
+            🧪 Defensivos &amp; Herbicidas
+          </button>
+          <button onclick="selecionarCategoria('FERTILIZANTE')" id="chipCat_FERTILIZANTE" class="chip-cat px-3 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-emerald-50 text-slate-700 font-semibold whitespace-nowrap transition cursor-pointer">
+            🌱 Fertilizantes &amp; Adubos
+          </button>
+          <button onclick="selecionarCategoria('IRRIGACAO')" id="chipCat_IRRIGACAO" class="chip-cat px-3 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-sky-50 text-slate-700 font-semibold whitespace-nowrap transition cursor-pointer">
+            💧 Irrigação &amp; Conexões
+          </button>
+          <button onclick="selecionarCategoria('SEMENTE')" id="chipCat_SEMENTE" class="chip-cat px-3 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-amber-50 text-slate-700 font-semibold whitespace-nowrap transition cursor-pointer">
+            🌽 Sementes
+          </button>
+          <button onclick="selecionarCategoria('MAQUINAS')" id="chipCat_MAQUINAS" class="chip-cat px-3 py-1 rounded-md border border-slate-200 bg-slate-50 hover:bg-orange-50 text-slate-700 font-semibold whitespace-nowrap transition cursor-pointer">
+            ⚙️ Máquinas, EPIs &amp; Peças
+          </button>
+        </div>
+
+        <!-- Barra de Pesquisa e Filtros -->
+        <div class="px-5 py-3 bg-white border-b border-slate-200 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+            <div class="md:col-span-4 relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+              </div>
+              <input
+                type="text"
+                id="searchInput"
+                placeholder="Buscar cliente, região, CPF ou produto..."
+                class="w-full pl-8 pr-8 py-2 bg-slate-50/70 focus:bg-white border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none text-xs transition"
+                oninput="aplicarFiltros()"
+              >
+              <button id="clearSearch" onclick="document.getElementById('searchInput').value=''; aplicarFiltros();" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer">
+                <i class="fa-solid fa-circle-xmark text-xs"></i>
+              </button>
+            </div>
+
+            <div class="md:col-span-3">
+              <select id="filtroMes" onchange="aplicarFiltros()" class="w-full py-2 px-3 bg-amber-50/60 border border-amber-300 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:outline-none text-xs font-bold text-slate-800">
+                <option value="" selected>📅 Todos os Meses (Ano Completo)</option>
+                <option value="01">📅 Janeiro (Compras de Jan)</option>
+                <option value="02">📅 Fevereiro (Compras de Fev)</option>
+                <option value="03">📅 Março (Compras de Mar)</option>
+                <option value="04">📅 Abril (Compras de Abr)</option>
+                <option value="05">📅 Maio (Compras de Mai)</option>
+                <option value="06">📅 Junho (Compras de Jun)</option>
+                <option value="07">📅 Julho (Compras de Jul)</option>
+                <option value="08">📅 Agosto (Compras de Ago)</option>
+                <option value="09">📅 Setembro (Compras de Set)</option>
+                <option value="10">📅 Outubro (Compras de Out)</option>
+                <option value="11">📅 Novembro (Compras de Nov)</option>
+                <option value="12">📅 Dezembro (Mês Atual)</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-3">
+              <select id="filtroStatus" onchange="sincronizarBotoesMovimentacao(); aplicarFiltros();" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:outline-none text-xs font-semibold text-slate-800">
+                <option value="">🎯 Todos os Status</option>
+                <option value="OPORTUNIDADE">🔥 Oportunidade (Comprou ano ant. e não este ano)</option>
+                <option value="RECOMPROU">✅ Já Recomprou este Ano</option>
+                <option value="SAIU_CARTEIRA">🚪 Saiu da Carteira (Geral)</option>
+                <option value="SAIU_CARTEIRA_ANTERIOR">📆 Estava na Carteira Anterior e Saiu da Atual</option>
+                <option value="ENTROU_CARTEIRA">🆕 Entrou na Carteira (Novo na lista atual)</option>
+                <option value="NA_CARTEIRA">📋 Na Carteira Atual (Lista Oficial / Compras 2026)</option>
+                <option value="INATIVO_CARTEIRA">💤 Na Carteira mas Sem Compras</option>
+                <option value="CURVA_A">👑 Top Compradores (Curva A)</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <select id="filtroMunicipio" onchange="aplicarFiltros()" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-emerald-500/20 focus:outline-none text-xs font-medium text-slate-700">
+                <option value="">📍 Todas Regiões</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Barra de Ordenação e Movimentação de Carteira -->
+          <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-slate-400 font-semibold text-[11px]">Ordenar:</span>
+              <select id="ordenacaoTabela" onchange="aplicarFiltros()" class="px-2.5 py-1.5 bg-slate-100 border border-slate-200 rounded-lg font-semibold text-slate-700 text-xs">
+                <option value="valor_ant_desc">Maior Compra Ano Anterior (R$)</option>
+                <option value="valor_periodo_desc">Maior Compra no Mês Selecionado (R$)</option>
+                <option value="valor_atual_desc">Maior Compra Ano Atual (R$)</option>
+                <option value="crescimento_desc">Maior Crescimento (% vs Ano Anterior)</option>
+                <option value="queda_desc">Maior Queda (% vs Ano Anterior)</option>
+                <option value="qtd_notas_desc">Maior Frequência (Nº de Notas)</option>
+                <option value="nome_asc">Ordem Alfabética (A-Z)</option>
+              </select>
+
+              <button onclick="abrirModalListaMovimentacao('SAIU')" id="btnFiltroSairam" class="px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer" title="Clientes do histórico que não constam mais na carteira atual">
+                <i class="fa-solid fa-arrow-right-from-bracket text-rose-600"></i> Saíram da Carteira
+                <span id="badgeBtnSairam" class="bg-rose-200 text-rose-900 text-[10px] px-1.5 py-0.2 rounded-full font-black">0</span>
+              </button>
+
+              <button onclick="abrirModalListaMovimentacao('SAIU_CARTEIRA_ANTERIOR')" id="btnFiltroSairamCarteiraAnterior" class="px-3 py-1.5 rounded-lg border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer" title="Clientes que existiam na Carteira Anterior e não existem mais na Carteira Atual">
+                <i class="fa-solid fa-user-minus text-amber-700"></i> Saíram da Carteira Anterior
+                <span id="badgeBtnSairamCarteiraAnterior" class="bg-amber-200 text-amber-950 text-[10px] px-1.5 py-0.2 rounded-full font-black">0</span>
+              </button>
+
+              <button onclick="abrirModalListaMovimentacao('ENTROU')" id="btnFiltroEntraram" class="px-3 py-1.5 rounded-lg border border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-900 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer" title="Novos clientes que entraram na sua carteira atual">
+                <i class="fa-solid fa-user-plus text-purple-600"></i> Entraram na Carteira
+                <span id="badgeBtnEntraram" class="bg-purple-200 text-purple-950 text-[10px] px-1.5 py-0.2 rounded-full font-black">0</span>
+              </button>
+
+              <button onclick="alternarFiltroSoEstoque()" id="btnFiltroSoEstoque" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-indigo-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer" title="Filtrar clientes que compram itens disponíveis no seu estoque atual">
+                <i class="fa-solid fa-boxes-stacked text-indigo-600"></i> Só c/ Estoque
+              </button>
+
+              <label class="inline-flex items-center gap-1.5 ml-1 cursor-pointer text-slate-600 font-medium">
+                <input type="checkbox" id="chkOcultarConsumidorFinal" checked onchange="aplicarFiltros()" class="rounded text-emerald-600">
+                Ocultar "Consumidor Final"
+              </label>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="limparBaseDados()" class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">
+                <i class="fa-solid fa-trash-can"></i> Limpar Vendas
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela Corporativa Ajustada à Tela -->
+        <div class="table-container w-full overflow-x-auto max-h-[640px] p-2 sm:p-0">
+          <table class="w-full text-left text-xs table-fixed border-collapse tabular-nums">
+            <colgroup>
+              <col style="width: 3.5%;">
+              <col style="width: 20.5%;">
+              <col style="width: 11%;">
+              <col style="width: 10%;">
+              <col style="width: 12%;">
+              <col style="width: 23.5%;">
+              <col style="width: 12%;">
+              <col style="width: 7.5%;">
+            </colgroup>
+            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider font-bold text-[10px] border-b border-slate-200 sticky top-0 z-10">
+              <tr>
+                <th class="py-3 px-1.5 text-center"><i class="fa-solid fa-square-check"></i></th>
+                <th class="py-3 px-2.5">Cliente &amp; Código</th>
+                <th class="py-3 px-2 text-center">Região / Município</th>
+                <th class="py-3 px-2 text-center">Ano Anterior</th>
+                <th class="py-3 px-2 text-center">Ano Atual &amp; Variação</th>
+                <th class="py-3 px-2.5 text-center">Produtos Históricos &amp; Estoque</th>
+                <th class="py-3 px-2 text-center">Status &amp; Carteira</th>
+                <th class="py-3 px-1.5 text-center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaCorpo" class="divide-y divide-slate-100 text-slate-700 bg-white">
+            </tbody>
+          </table>
+
+          <div id="semResultados" class="py-14 text-center text-slate-400 bg-white">
+            <i class="fa-solid fa-file-excel text-3xl mb-2.5 text-slate-300"></i>
+            <p class="font-bold text-sm text-slate-600">Nenhum cliente encontrado para este filtro.</p>
+            <p class="text-xs mt-1">Certifique-se de ter importado suas listas nos cartões <b>"Carteira Anterior"</b> e <b>"Carteira Atual"</b> acima.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Produtos Campeões de Venda -->
+      <section id="secao-produtos" class="ent-panel rounded-xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 bg-white flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2">
+              <i class="fa-solid fa-ranking-star text-amber-500"></i>
+              Produtos Campeões de Venda no Período Filtrado (c/ Saldo em Estoque)
+            </h3>
+            <p class="text-[11px] text-slate-500">Clique em um produto para filtrar todos os clientes que compram esse item.</p>
+          </div>
+          <span id="badgeTopProdutos" class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 tabular-nums">0 produtos</span>
+        </div>
+        <div id="gridTopProdutos" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-white">
+        </div>
+      </section>
+
+      <!-- 5. Painel Analítico & Radar de Oportunidades (3 Colunas Lado a Lado) -->
+      <section id="secao-analise" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Radar de Oportunidades -->
+        <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-teal-950 text-white p-5 rounded-xl shadow-sm border border-slate-800 flex flex-col">
+          <div class="flex items-center gap-1.5 text-amber-300 text-[10px] font-bold uppercase tracking-wider">
+            <i class="fa-solid fa-fire"></i> Radar de Oportunidades
+          </div>
+          <h3 class="font-extrabold text-sm mt-1 text-white">Prioridade de Contato na Carteira Atual</h3>
+          <p class="text-[11px] text-emerald-100/80 mt-1 leading-snug">
+            Maiores compradores ativos da sua carteira que compraram no período anterior e ainda não registraram compra este ano.
+          </p>
+          <div id="listaRadarUrgente" class="mt-3.5 space-y-2 max-h-72 overflow-y-auto pr-1 flex-1">
+          </div>
+        </div>
+
+        <!-- Gráfico Sazonalidade -->
+        <div class="ent-panel p-5 rounded-xl flex flex-col">
+          <h3 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider mb-1 flex items-center justify-between">
+            <span>Sazonalidade de Vendas (Mês a Mês)</span>
+            <i class="fa-solid fa-chart-column text-slate-400"></i>
+          </h3>
+          <p class="text-[11px] text-slate-400 mb-3">Comparativo mensal entre Ano Anterior e Ano Atual</p>
+          <div class="relative h-60 flex-1">
+            <canvas id="chartSazonalidade"></canvas>
+          </div>
+        </div>
+
+        <!-- Mix por Linha de Produto -->
+        <div class="ent-panel p-5 rounded-xl space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-pie text-emerald-600"></i> Mix por Linha de Produto
+              </h3>
+              <p class="text-[11px] text-slate-400 mt-0.5" id="subtituloMixProdutos">Participação em R$ e % no faturamento</p>
+            </div>
+            <select id="baseMixProdutos" onchange="atualizarGraficos()" class="px-2 py-1 bg-slate-100 border border-slate-200 rounded-lg text-[11px] font-bold text-slate-700 cursor-pointer">
+              <option value="atual" selected>Ano Atual</option>
+              <option value="anterior">Ano Anterior</option>
+            </select>
+          </div>
+
+          <div class="relative h-40">
+            <canvas id="chartMixProdutos"></canvas>
+          </div>
+
+          <div id="detalheMixProdutos" class="pt-2.5 border-t border-slate-100 space-y-2">
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL DEDICADO: LISTA DE CLIENTES QUE SAÍRAM OU ENTRARAM NA CARTEIRA -->
+  <div id="modalListaMovimentacao" onclick="if(event.target === this) fecharModalListaMovimentacao()" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden my-auto border border-slate-200">
+      <div id="headerModalMovimentacao" class="p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-rose-900 text-white sticky top-0 z-20">
+        <div class="flex items-center gap-2.5">
+          <i id="iconeModalMovimentacao" class="fa-solid fa-arrow-right-from-bracket text-amber-300 text-xl"></i>
+          <div>
+            <h3 id="tituloModalMovimentacao" class="font-bold text-base">Clientes que Saíram da Carteira</h3>
+            <p id="subtituloModalMovimentacao" class="text-xs text-rose-200">Comparativo entre carteiras</p>
+          </div>
+        </div>
+        <button onclick="fecharModalListaMovimentacao()" class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/40 text-white flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3 text-xs overflow-y-auto flex-1">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="badgeContagemModalMov" class="px-2.5 py-1 rounded-full font-extrabold text-xs bg-rose-100 text-rose-900">0 clientes</span>
+            <span id="resumoFinanceiroModalMov" class="text-slate-600 font-semibold"></span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <input type="text" id="buscaModalMovimentacao" oninput="renderizarConteudoModalMovimentacao()" placeholder="Buscar cliente ou região..." class="px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs w-48">
+            <button onclick="exportarCSVMovimentacaoModal()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-lg text-xs flex items-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-file-csv"></i> Baixar Excel/CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-slate-100 text-slate-700 uppercase font-bold text-[10px] border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-3">Código & Cliente</th>
+                <th class="py-2.5 px-2.5">Região / Município</th>
+                <th class="py-2.5 px-2.5 text-right">Ano Anterior</th>
+                <th class="py-2.5 px-2.5 text-right">Ano Atual</th>
+                <th class="py-2.5 px-3">Principais Produtos</th>
+                <th class="py-2.5 px-2.5 text-center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tabelaCorpoModalMov" class="divide-y divide-slate-100 text-slate-700">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+        <button onclick="aplicarMovimentacaoNaTabelaPrincipal()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 font-bold text-white rounded-xl text-xs cursor-pointer">
+          <i class="fa-solid fa-filter"></i> Filtrar na Tela Principal
+        </button>
+        <button onclick="fecharModalListaMovimentacao()" class="px-5 py-2 bg-slate-900 hover:bg-slate-800 font-bold text-white rounded-xl text-xs cursor-pointer">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORTAR PLANILHA EXCEL DE VENDAS -->
+  <div id="modalImportarPDF" onclick="if(event.target === this) fecharModalImportacao()" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden my-auto border border-slate-200">
+      <div id="headerModalImportar" class="p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-emerald-900 text-white">
+        <div>
+          <h3 id="tituloModalImportar" class="font-bold text-base">Importar Relatório de Vendas (Excel)</h3>
+          <p id="subtituloModalImportar" class="text-xs text-emerald-200">Planilha Excel (.xls / .xlsx) exportada do Siagri</p>
+        </div>
+        <button onclick="fecharModalImportacao()" class="w-8 h-8 rounded-full bg-black/20 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs max-h-[82vh] overflow-y-auto">
+        <div class="border-2 border-dashed border-emerald-400 bg-emerald-50/70 hover:bg-emerald-50 rounded-2xl p-6 text-center transition cursor-pointer relative">
+          <input type="file" id="inputArquivoVendas" accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="absolute inset-0 opacity-0 cursor-pointer" onchange="processarPlanilhaExcelVendas(this.files[0])">
+          <div class="space-y-2 pointer-events-none">
+            <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center shadow-sm">
+              <i class="fa-solid fa-file-excel text-2xl"></i>
+            </div>
+            <div>
+              <p class="font-bold text-slate-800 text-sm">Clique ou arraste a planilha Excel (.xls / .xlsx) aqui</p>
+              <p class="text-slate-500 text-[11px] mt-1">Leitura instantânea das colunas do Siagri (Parceiro, Região, Emissão, Produto, Qtde e Valor Líquido).</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="boxProgressoPDF" class="hidden space-y-2 p-4 bg-slate-50 border border-slate-200 rounded-xl">
+          <div class="flex justify-between font-bold text-slate-700">
+            <span id="textoProgressoPDF">Processando arquivo...</span>
+            <span id="pctProgressoPDF">0%</span>
+          </div>
+          <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+            <div id="barraProgressoPDF" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-150" style="width: 0%"></div>
+          </div>
+          <p class="text-[11px] text-slate-500" id="detalheProgressoPDF">Aguarde...</p>
+        </div>
+
+        <div id="boxDiagnosticoExcel" class="hidden p-3.5 bg-rose-50 border border-rose-300 rounded-xl text-rose-950 text-[11px] space-y-2">
+          <div class="font-bold flex items-center gap-1.5 text-rose-800">
+            <i class="fa-solid fa-triangle-exclamation"></i> Estrutura da Planilha Detectada:
+          </div>
+          <pre id="textoDiagnosticoExcel" class="whitespace-pre-wrap text-[10px] bg-white p-2.5 rounded-lg border border-rose-200 max-h-48 overflow-y-auto font-mono text-slate-800"></pre>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="fecharModalImportacao()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 font-bold text-white rounded-xl text-xs cursor-pointer">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GESTÃO DE CARTEIRAS (CARTEIRA ANTERIOR & CARTEIRA ATUAL) -->
+  <div id="modalCarteira" onclick="if(event.target === this) fecharModalCarteira()" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden my-auto border border-slate-200">
+      <div id="headerModalCarteira" class="p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-purple-900 text-white sticky top-0 z-20">
+        <div class="flex items-center gap-2.5">
+          <i id="iconeModalCarteira" class="fa-solid fa-address-book text-amber-300 text-xl"></i>
+          <div>
+            <h3 id="tituloModalCarteira" class="font-bold text-base">Carteira Atual de Clientes & Movimentação</h3>
+            <p id="subtituloModalCarteira" class="text-xs text-purple-200">Importe sua lista oficial de clientes atuais</p>
+          </div>
+        </div>
+        <button onclick="fecharModalCarteira()" class="w-8 h-8 rounded-full bg-black/20 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+        <!-- Seletor de Aba: Carteira Anterior vs Carteira Atual -->
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          <button type="button" id="tabCarteiraAnterior" onclick="alternarAbaCarteiraModal('anterior')" class="py-2 px-3 rounded-lg font-extrabold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-clock-rotate-left"></i> 1. Carteira Anterior (<span id="tabCountCartAnterior">0</span>)
+          </button>
+          <button type="button" id="tabCarteiraAtual" onclick="alternarAbaCarteiraModal('atual')" class="py-2 px-3 rounded-lg font-extrabold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+            <i class="fa-solid fa-address-book"></i> 2. Carteira Atual (<span id="tabCountCartAtual">0</span>)
+          </button>
+        </div>
+
+        <div id="dropzoneCarteira" class="border-2 border-dashed border-purple-400 bg-purple-50/70 hover:bg-purple-50 rounded-2xl p-5 text-center transition cursor-pointer relative">
+          <input type="file" id="inputArquivoCarteira" accept=".xls,.xlsx,.csv,application/pdf" class="absolute inset-0 opacity-0 cursor-pointer" onchange="processarArquivoCarteira(this.files[0])">
+          <div class="space-y-1.5 pointer-events-none">
+            <div class="w-10 h-10 mx-auto rounded-full bg-purple-100 text-purple-700 flex items-center justify-center shadow-sm">
+              <i class="fa-solid fa-users-viewfinder text-xl"></i>
+            </div>
+            <p id="tituloDropzoneCarteira" class="font-bold text-slate-800 text-sm">Importar Lista de Clientes Atuais (Excel .xls/.xlsx ou PDF)</p>
+            <p class="text-slate-500 text-[11px]">Leitura universal com ou sem cabeçalho fixo. O sistema compara automaticamente quem existia na Carteira Anterior e saiu da Carteira Atual.</p>
+            <div id="statusLeituraCarteira" class="hidden text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 mt-1"></div>
+          </div>
+        </div>
+
+        <div id="boxDiagnosticoCarteira" class="hidden p-3 bg-rose-50 border border-rose-300 rounded-xl text-rose-950 text-[11px] space-y-1">
+          <div class="font-bold text-rose-800"><i class="fa-solid fa-bug"></i> Estrutura da Planilha de Clientes Detectada:</div>
+          <pre id="textoDiagnosticoCarteira" class="whitespace-pre-wrap text-[10px] bg-white p-2 rounded border border-rose-200 max-h-36 overflow-y-auto font-mono text-slate-800"></pre>
+        </div>
+
+        <div id="resumoMovimentacaoCarteira" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+          <div class="p-2.5 bg-violet-50 border border-violet-200 rounded-xl">
+            <span class="text-[10px] font-bold text-violet-700 uppercase block">Carteira Anterior</span>
+            <span class="text-base font-extrabold text-violet-900 mt-0.5 block" id="resCarteiraMesPassado">0</span>
+          </div>
+          <div class="p-2.5 bg-purple-50 border border-purple-200 rounded-xl">
+            <span class="text-[10px] font-bold text-purple-700 uppercase block">Carteira Atual</span>
+            <span class="text-base font-extrabold text-purple-900 mt-0.5 block" id="resCarteiraTotal">0</span>
+          </div>
+          <div onclick="fecharModalCarteira(); abrirModalListaMovimentacao('SAIU_CARTEIRA_ANTERIOR');" class="p-2.5 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl cursor-pointer transition" title="Clique para ver quem estava na Carteira Anterior e saiu da Atual">
+            <span class="text-[10px] font-bold text-amber-800 uppercase block">Saíram da Anterior <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i></span>
+            <span class="text-base font-extrabold text-amber-950 mt-0.5 block" id="resCarteiraSairamMesPassado">0</span>
+          </div>
+          <div onclick="fecharModalCarteira(); abrirModalListaMovimentacao('ENTROU');" class="p-2.5 bg-sky-50 hover:bg-sky-100 border border-sky-300 rounded-xl cursor-pointer transition" title="Clique para ver os novos clientes">
+            <span class="text-[10px] font-bold text-sky-700 uppercase block">Entraram (Novos) <i class="fa-solid fa-arrow-up-right-from-square text-[8px]"></i></span>
+            <span class="text-base font-extrabold text-sky-900 mt-0.5 block" id="resCarteiraNovos">0</span>
+          </div>
+        </div>
+
+        <form onsubmit="adicionarClienteCarteiraManual(event)" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+          <span id="lblFormManualCarteira" class="font-bold text-slate-700 text-[11px] uppercase block"><i class="fa-solid fa-user-plus text-purple-600"></i> Adicionar Cliente Manualmente na Carteira Atual:</span>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input id="cartCodManual" type="text" placeholder="Código (Opcional)" class="sm:col-span-3 p-2 bg-white border border-slate-300 rounded-lg text-xs">
+            <input required id="cartNomeManual" type="text" placeholder="Nome Completo do Produtor / Parceiro" class="sm:col-span-5 p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold">
+            <input id="cartRegManual" type="text" placeholder="Região / Município" class="sm:col-span-2 p-2 bg-white border border-slate-300 rounded-lg text-xs">
+            <button type="submit" class="sm:col-span-2 bg-purple-700 hover:bg-purple-600 text-white font-bold rounded-lg p-2 text-xs cursor-pointer">
+              Incluir
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-slate-800 text-xs"><span id="tituloListaCarteiraModal">Clientes na Carteira Atual</span> (<span id="contagemCarteiraModal">0</span>):</h4>
+              <span class="text-[10px] text-slate-500" id="dataAtualizacaoCarteiraModal">Nenhuma lista importada ainda</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="buscaCarteiraModal" oninput="renderizarTabelaCarteiraModal()" placeholder="Filtrar cliente..." class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs w-44">
+              <button onclick="limparCarteiraAtivaModal()" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-semibold text-[11px] cursor-pointer">
+                <i class="fa-solid fa-trash-can"></i> Zerar Lista
+              </button>
+            </div>
+          </div>
+
+          <div id="listaCarteiraModalContainer" class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white">
+            <div class="p-6 text-center text-slate-400">Nenhum cliente importado nesta lista ainda.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex justify-end">
+        <button onclick="fecharModalCarteira()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 font-bold text-white rounded-xl text-xs cursor-pointer">
+          Concluir & Ver Comparativo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL / ABA: ESTOQUE ATUAL -->
+  <div id="modalEstoque" onclick="if(event.target === this) fecharModalEstoque()" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden my-auto border border-slate-200">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-indigo-900 text-white sticky top-0 z-20">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-solid fa-boxes-stacked text-amber-300 text-xl"></i>
+          <div>
+            <h3 class="font-bold text-base">Gestão de Estoque Atual & Disponibilidade Comercial</h3>
+            <p class="text-xs text-indigo-200">Importe a planilha Excel (.xls/.xlsx) ou PDF de estoque do ERP para cruzar com os clientes</p>
+          </div>
+        </div>
+        <button onclick="fecharModalEstoque()" class="w-8 h-8 rounded-full bg-indigo-800 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+        <div class="border-2 border-dashed border-indigo-400 bg-indigo-50/70 hover:bg-indigo-50 rounded-2xl p-5 text-center transition cursor-pointer relative">
+          <input type="file" id="inputArquivoEstoque" accept=".xls,.xlsx,.csv,application/pdf" class="absolute inset-0 opacity-0 cursor-pointer" onchange="processarArquivoEstoque(this.files[0])">
+          <div class="space-y-1.5 pointer-events-none">
+            <div class="w-10 h-10 mx-auto rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center shadow-sm">
+              <i class="fa-solid fa-file-invoice text-xl"></i>
+            </div>
+            <p class="font-bold text-slate-800 text-sm">Importar Posição de Estoque (Excel .xls/.xlsx ou PDF)</p>
+            <p class="text-slate-500 text-[11px]">Clique ou arraste o relatório de saldo em estoque. Os saldos serão cruzados automaticamente com toda a carteira de clientes.</p>
+            <div id="statusLeituraEstoque" class="hidden text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 mt-1"></div>
+          </div>
+        </div>
+
+        <div id="boxDiagnosticoEstoque" class="hidden p-3 bg-rose-50 border border-rose-300 rounded-xl text-rose-950 text-[11px] space-y-1">
+          <div class="font-bold text-rose-800"><i class="fa-solid fa-bug"></i> Estrutura da Planilha de Estoque Detectada:</div>
+          <pre id="textoDiagnosticoEstoque" class="whitespace-pre-wrap text-[10px] bg-white p-2 rounded border border-rose-200 max-h-36 overflow-y-auto font-mono text-slate-800"></pre>
+        </div>
+
+        <form onsubmit="adicionarItemEstoqueManual(event)" class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+          <span class="font-bold text-slate-700 text-[11px] uppercase block"><i class="fa-solid fa-plus-circle text-indigo-600"></i> Adicionar ou Atualizar Produto Manualmente no Estoque:</span>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input required id="estNomeManual" type="text" placeholder="Descrição do Produto (Ex: DICARZOL 500 SP, UREIA...)" class="sm:col-span-6 p-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold">
+            <input required id="estQtdManual" type="number" step="0.01" placeholder="Saldo (Qtd)" class="sm:col-span-2 p-2 bg-white border border-slate-300 rounded-lg text-xs font-bold">
+            <select id="estUnManual" class="sm:col-span-2 p-2 bg-white border border-slate-300 rounded-lg text-xs font-bold">
+              <option value="LT">LT</option>
+              <option value="SC">SC</option>
+              <option value="KG">KG</option>
+              <option value="UN">UN</option>
+              <option value="PC">PC</option>
+              <option value="TON">TON</option>
+              <option value="GL">GL</option>
+            </select>
+            <button type="submit" class="sm:col-span-2 bg-indigo-700 hover:bg-indigo-600 text-white font-bold rounded-lg p-2 text-xs cursor-pointer">
+              Salvar
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-slate-800 text-xs">Itens Cadastrados no Estoque Atual (<span id="contagemItensEstoqueModal">0</span>):</h4>
+              <span class="text-[10px] text-slate-500" id="dataAtualizacaoEstoqueModal">Nenhuma importação realizada ainda</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="buscaEstoqueModal" oninput="renderizarTabelaEstoqueModal()" placeholder="Filtrar item..." class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-xs w-44">
+              <button onclick="limparEstoqueAtual()" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg font-semibold text-[11px] cursor-pointer">
+                <i class="fa-solid fa-trash-can"></i> Zerar Estoque
+              </button>
+            </div>
+          </div>
+
+          <div id="listaEstoqueModalContainer" class="max-h-60 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white">
+            <div class="p-6 text-center text-slate-400">Nenhum produto no estoque. Importe a planilha ou PDF acima.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex justify-end">
+        <button onclick="fecharModalEstoque()" class="px-5 py-2 bg-slate-800 hover:bg-slate-700 font-bold text-white rounded-xl text-xs cursor-pointer">
+          Concluir & Ver Prospecção
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALHES DO CLIENTE -->
+  <div id="modalCliente" onclick="if(event.target === this) fecharModalCliente()" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden my-auto border border-slate-200">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-emerald-900 text-white sticky top-0 z-20">
+        <div>
+          <h3 id="modalClienteNome" class="font-bold text-base">Nome do Cliente</h3>
+          <p id="modalClienteSub" class="text-xs text-emerald-200">Região &bull; CPF/CNPJ</p>
+        </div>
+        <button onclick="fecharModalCliente()" class="w-8 h-8 rounded-full bg-emerald-800 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="modalClienteConteudo" class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2">
+        <button onclick="fecharModalCliente()" class="px-4 py-2 bg-slate-300 hover:bg-slate-400 font-semibold text-slate-800 rounded-xl text-xs cursor-pointer">Fechar</button>
+        <button id="btnZapClienteModal" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 font-bold text-white rounded-xl text-xs flex items-center gap-1.5 shadow-sm cursor-pointer">
+          <i class="fa-brands fa-whatsapp text-sm"></i> Enviar Oferta no WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LISTA DE CAMPANHA -->
+  <div id="modalCampanha" onclick="if(event.target === this) fecharModalCampanha()" class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center hidden p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden my-auto border border-slate-200">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-emerald-900 text-white">
+        <div>
+          <h3 class="font-bold text-base"><i class="fa-brands fa-whatsapp text-amber-300"></i> Fila de Prospecção & Mensagem Padrão</h3>
+          <p class="text-xs text-emerald-200">Clientes selecionados para contato comercial</p>
+        </div>
+        <button onclick="fecharModalCampanha()" class="w-8 h-8 rounded-full bg-emerald-800 hover:bg-rose-600 text-white flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs overflow-y-auto flex-1">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Texto Base da Abordagem Comercial (use {CLIENTE} e {PRODUTOS}):</label>
+          <textarea id="templateMensagemZap" rows="3" class="w-full p-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs">Olá *{CLIENTE}*, tudo bem? Aqui é da *Terra Fértil*! 🌱 Vimos aqui no nosso histórico que nessa época você costuma utilizar *{PRODUTOS}*. Já estamos com esses produtos disponíveis a pronta-entrega no estoque com condições especiais. Posso te mandar uma cotação sem compromisso?</textarea>
+        </div>
+        <div id="listaClientesCampanha" class="space-y-2"></div>
+      </div>
+
+      <div class="p-4 bg-slate-100 border-t border-slate-200 flex justify-between items-center">
+        <button onclick="selecionadosCampanha.clear(); abrirModalCampanha(); aplicarFiltros();" class="text-rose-600 font-bold text-xs cursor-pointer">Limpar Fila</button>
+        <button onclick="fecharModalCampanha()" class="px-5 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs cursor-pointer">Concluir</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    if (typeof pdfjsLib !== 'undefined') {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const DB_NAME = 'AgroProspeccao_Excel_DB_v4';
+    const STORE_NAME = 'dados_sistema';
+
+    function abrirBancoDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = e => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = e => resolve(e.target.result);
+        req.onerror = e => reject(e.target.error);
+      });
+    }
+
+    async function salvarNoDB(chave, valor) {
+      try {
+        const db = await abrirBancoDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(valor, chave);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function lerDoDB(chave) {
+      try {
+        const db = await abrirBancoDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).get(chave);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let baseVendas = { anterior: [], atual: [] };
+    let estoqueAtual = { dataAtualizacao: null, itens: [] };
+    let carteiraOficial = { dataAtualizacao: null, clientes: [] };
+    let carteiraMesPassado = { dataAtualizacao: null, clientes: [] };
+    let abaCarteiraModalAtiva = 'atual';
+    let ultimaListaFiltrada = [];
+    let tipoModalMovimentacaoAtual = 'SAIU';
+
+    let modoImportacaoAtual = 'anterior';
+    let categoriaAtiva = '';
+    let filtroSoEstoqueAtivo = false;
+    let selecionadosCampanha = new Set();
+    let chartSazonalidadeInst = null;
+    let chartMixInst = null;
+
+    async function salvarBase() {
+      await salvarNoDB('baseVendas', baseVendas);
+    }
+
+    async function salvarEstoque() {
+      await salvarNoDB('estoqueAtual', estoqueAtual);
+    }
+
+    async function salvarCarteiraOficial() {
+      await salvarNoDB('carteiraOficial', carteiraOficial);
+    }
+
+    async function salvarCarteiraMesPassado() {
+      await salvarNoDB('carteiraMesPassado', carteiraMesPassado);
+    }
+
+    function normalizar(str) {
+      return String(str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function normalizarCodigoCliente(cod) {
+      if (cod === null || cod === undefined) return '';
+      let s = String(cod).trim();
+      if (/^\d+\.0+$/.test(s)) s = s.replace(/\.0+$/, '');
+      s = s.replace(/\D/g, '').replace(/^0+/, '');
+      return s;
+    }
+
+    function normalizarDocumentoCliente(doc) {
+      if (!doc) return '';
+      let digits = String(doc).replace(/\D/g, '');
+      if (!digits || /^0+$/.test(digits)) return '';
+      if (digits.length >= 8 && digits.length <= 11) {
+        return digits.padStart(11, '0');
+      }
+      if (digits.length >= 12 && digits.length <= 14) {
+        return digits.padStart(14, '0');
+      }
+      return digits;
+    }
+
+    function normalizarNomeCliente(nome) {
+      return normalizar(nome)
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\b(fco|franc)\b/g, 'francisco')
+        .replace(/\b(ant)\b/g, 'antonio')
+        .replace(/\b(m|ma)\b/g, 'maria')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function formatarMoeda(v) {
+      return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function calcularVariacaoPercentual(valorAnterior, valorAtual) {
+      const ant = Number(valorAnterior) || 0;
+      const atu = Number(valorAtual) || 0;
+      if (ant <= 0) return null;
+      return ((atu - ant) / ant) * 100;
+    }
+
+    function formatarBadgeVariacao(valorAnterior, valorAtual) {
+      const pct = calcularVariacaoPercentual(valorAnterior, valorAtual);
+      if (pct === null) {
+        if (valorAtual > 0) {
+          return `<div class="mt-0.5"><span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-1.5 py-0.2 rounded">Novo este ano</span></div>`;
+        }
+        return '';
+      }
+      const absPct = Math.abs(pct).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      if (pct > 0.05) {
+        return `<div class="mt-0.5"><span class="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-emerald-800 bg-emerald-100 border border-emerald-300 px-1.5 py-0.2 rounded"><i class="fa-solid fa-arrow-trend-up text-[9px]"></i> Cresceu ${absPct}%</span></div>`;
+      }
+      if (pct < -0.05) {
+        return `<div class="mt-0.5"><span class="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-rose-800 bg-rose-100 border border-rose-300 px-1.5 py-0.2 rounded"><i class="fa-solid fa-arrow-trend-down text-[9px]"></i> Caiu ${absPct}%</span></div>`;
+      }
+      return `<div class="mt-0.5"><span class="inline-flex items-center gap-0.5 text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200 px-1.5 py-0.2 rounded">= Estável 0%</span></div>`;
+    }
+
+    function parseNumeroFlex(val) {
+      if (typeof val === 'number') return isNaN(val) ? 0 : val;
+      if (!val) return 0;
+      let clean = String(val).replace(/\s+/g, '').replace(/[^\d,.-]/g, '').trim();
+      if (!clean) return 0;
+      if (clean.includes(',') && clean.includes('.')) {
+        if (clean.lastIndexOf(',') > clean.lastIndexOf('.')) {
+          clean = clean.replace(/\./g, '').replace(',', '.');
+        } else {
+          clean = clean.replace(/,/g, '');
+        }
+      } else if (clean.includes(',')) {
+        clean = clean.replace(',', '.');
+      }
+      const n = parseFloat(clean);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function parseDataExcel(val) {
+      if (!val) return null;
+      if (typeof val === 'number' && val > 35000 && val < 60000) {
+        const utcDays = Math.floor(val - 25569);
+        const dateObj = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(dateObj.getTime())) {
+          const d = String(dateObj.getUTCDate()).padStart(2, '0');
+          const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+          const y = dateObj.getUTCFullYear();
+          return { data: `${d}/${m}/${y}`, mes: m };
+        }
+      }
+      const s = String(val).trim();
+      const m = s.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+      if (m) return { data: m[0], mes: m[2] };
+      const mIso = s.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (mIso) return { data: `${mIso[3]}/${mIso[2]}/${mIso[1]}`, mes: mIso[2] };
+      return null;
+    }
+
+    function extrairTokens(nome) {
+      return normalizar(nome)
+        .replace(/[®™+()\/\-.,]/g, ' ')
+        .replace(/\b(12x1|4x5|2x10|1x20|25kg|50kg|500g|10x1|2x6|15x1|lt|l|sc|kg|un|pc|ton|gl|ml|g|br|imp|reg|ce|mapa)\b/gi, ' ')
+        .replace(/\b\d+\b/g, ' ')
+        .split(/\s+/)
+        .filter(w => w.length >= 3);
+    }
+
+    function verificarProdutoNoEstoque(nomeProduto, codProduto) {
+      if (!estoqueAtual.itens || estoqueAtual.itens.length === 0) {
+        return { importado: false, disponivel: false, saldo: 0, unidade: '' };
+      }
+
+      const normBusca = normalizar(nomeProduto).trim();
+      const tokensBusca = extrairTokens(nomeProduto);
+
+      let melhorItem = null;
+      let maiorScore = 0;
+
+      for (let i = 0; i < estoqueAtual.itens.length; i++) {
+        const it = estoqueAtual.itens[i];
+        let score = 0;
+
+        if (codProduto && it.codigo && normalizarCodigoCliente(codProduto) === normalizarCodigoCliente(it.codigo)) {
+          score = 100;
+        } else if (normBusca && it.chave === normBusca) {
+          score = 95;
+        } else if (normBusca.length >= 5 && (it.chave.includes(normBusca) || normBusca.includes(it.chave))) {
+          score = 85;
+        } else if (tokensBusca.length > 0 && it.tokens && it.tokens.length > 0) {
+          if (tokensBusca[0] === it.tokens[0] && tokensBusca[0].length >= 4) {
+            score = 75;
+            if (tokensBusca.length > 1 && it.tokens.includes(tokensBusca[1])) score += 15;
+          }
+        }
+
+        if (score > maiorScore) {
+          maiorScore = score;
+          melhorItem = it;
+        }
+      }
+
+      if (melhorItem && maiorScore >= 75) {
+        return {
+          importado: true,
+          disponivel: Number(melhorItem.saldo) > 0,
+          saldo: Number(melhorItem.saldo) || 0,
+          unidade: melhorItem.unidade || 'UN'
+        };
+      }
+
+      return { importado: true, disponivel: false, saldo: 0, unidade: '' };
+    }
+
+    function classificarCategoriaProduto(desc) {
+      const d = normalizar(desc);
+      if (/nufosate|u46|tucson|dicarzol|avatar|pirate|decis|provado|connect|cabrio|nativo|tenor|tenaz|oberon|abamex|metomil|klorpan|atrazina|kyron|sencor|podium|cartap|benevia|chaser|dipel|kaiso|dimexion|approve|cefan|acefato|formetanato|nomolt|mimic|trigard|collis|forum|prowl|brilhante|assist|disperse|off road|adesil|termin|proof|ultimato|nemaoff|racio|fastac|mustang|epingle|brit|tutor|premio/i.test(d)) {
+        return 'DEFENSIVO';
+      }
+      if (/ureia|npk|nitrato|sulfato|cloreto|map |super simples|super fosfato|dripsol|ubyfol|byofol|fertiactyl|fertileader|ksc|acido borico|micro|adubo|boron|growth|\+ boro|\+ ca|\+boro|\+ca|fertilizante|top-phos|ubyverde|fosfato/i.test(d)) {
+        return 'FERTILIZANTE';
+      }
+      if (/gotej|viqua|implebras|amanco|tubo|luva|tee|curva|registro|chula|anel|aspersor|microaspersor|gyronet|mang|valvula|colar|tampao|cap |joelho|niple|azud|hidro|irrig|amancote|strm/i.test(d)) {
+        return 'IRRIGACAO';
+      }
+      if (/semente|hib|cultivar|melancia|coentro|cenoura|pepino|brocolis|milho hibrido/i.test(d)) {
+        return 'SEMENTE';
+      }
+      return 'MAQUINAS';
+    }
+
+    // =========================================================================
+    // MODAL & BOTÕES DEDICADOS: SAÍRAM (GERAL), SAÍRAM DA CARTEIRA ANTERIOR & ENTRARAM
+    // =========================================================================
+    function abrirModalListaMovimentacao(tipo) {
+      if (tipo === 'SAIU_CARTEIRA_ANTERIOR') {
+        if (!carteiraMesPassado.clientes || carteiraMesPassado.clientes.length === 0) {
+          alert("Importe primeiro a sua 'Carteira Anterior' no botão violeta do topo para comparar quem estava nela e saiu da Carteira Atual.");
+          abrirModalCarteira('anterior');
+          return;
+        }
+        if (!carteiraOficial.clientes || carteiraOficial.clientes.length === 0) {
+          alert("Agora importe a sua 'Carteira Atual' para ver quem estava na Carteira Anterior e saiu.");
+          abrirModalCarteira('atual');
+          return;
+        }
+      } else {
+        if (!carteiraOficial.clientes || carteiraOficial.clientes.length === 0) {
+          alert("Importe primeiro sua lista atual de clientes no botão 'Carteira Atual' no topo para comparar entradas e saídas.");
+          abrirModalCarteira('atual');
+          return;
+        }
+      }
+
+      tipoModalMovimentacaoAtual = tipo;
+      const modal = document.getElementById('modalListaMovimentacao');
+      const header = document.getElementById('headerModalMovimentacao');
+      const icone = document.getElementById('iconeModalMovimentacao');
+      const titulo = document.getElementById('tituloModalMovimentacao');
+      const sub = document.getElementById('subtituloModalMovimentacao');
+      const buscaInput = document.getElementById('buscaModalMovimentacao');
+
+      if (buscaInput) buscaInput.value = '';
+
+      if (tipo === 'SAIU_CARTEIRA_ANTERIOR') {
+        header.className = "p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-amber-800 text-white sticky top-0 z-20";
+        icone.className = "fa-solid fa-user-minus text-amber-200 text-xl";
+        titulo.textContent = "Clientes que Estavam na Carteira Anterior e Saíram da Carteira Atual";
+        sub.textContent = "Comparativo direto entre Carteira Anterior e Carteira Atual";
+      } else if (tipo === 'SAIU') {
+        header.className = "p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-rose-900 text-white sticky top-0 z-20";
+        icone.className = "fa-solid fa-arrow-right-from-bracket text-amber-300 text-xl";
+        titulo.textContent = "Lista de Clientes que Saíram da Carteira (Geral)";
+        sub.textContent = "Clientes do histórico de vendas que NÃO constam na Carteira Atual";
+      } else {
+        header.className = "p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-purple-900 text-white sticky top-0 z-20";
+        icone.className = "fa-solid fa-user-plus text-amber-300 text-xl";
+        titulo.textContent = "Lista de Novos Clientes que Entraram na Carteira";
+        sub.textContent = "Clientes incorporados à sua Carteira Atual sem histórico anterior";
+      }
+
+      renderizarConteudoModalMovimentacao();
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalListaMovimentacao() {
+      document.getElementById('modalListaMovimentacao').classList.add('hidden');
+    }
+
+    function obterListaMovimentacao(tipo, termoBusca = '') {
+      const q = normalizar(termoBusca.trim());
+      const carteira = consolidarCarteiraClientes();
+
+      if (tipo === 'SAIU_CARTEIRA_ANTERIOR') {
+        return carteira
+          .filter(c => c.saiuDesdeMesPassado)
+          .filter(c => !q || normalizar(c.nome).includes(q) || normalizar(c.municipio).includes(q) || normalizar(c.codigo).includes(q))
+          .sort((a, b) => (b.totalAnterior - a.totalAnterior) || (b.totalAtual - a.totalAtual) || a.nome.localeCompare(b.nome));
+      }
+
+      return carteira
+        .filter(c => c.movimentacao === tipo)
+        .filter(c => !q || normalizar(c.nome).includes(q) || normalizar(c.municipio).includes(q) || normalizar(c.codigo).includes(q))
+        .sort((a, b) => (b.totalAnterior - a.totalAnterior) || (b.totalAtual - a.totalAtual) || a.nome.localeCompare(b.nome));
+    }
+
+    function renderizarConteudoModalMovimentacao() {
+      const busca = document.getElementById('buscaModalMovimentacao')?.value || '';
+      const lista = obterListaMovimentacao(tipoModalMovimentacaoAtual, busca);
+      const tbody = document.getElementById('tabelaCorpoModalMov');
+      const badge = document.getElementById('badgeContagemModalMov');
+      const resumoFin = document.getElementById('resumoFinanceiroModalMov');
+
+      const somaAnt = lista.reduce((acc, c) => acc + c.totalAnterior, 0);
+      const somaAtu = lista.reduce((acc, c) => acc + c.totalAtual, 0);
+
+      if (tipoModalMovimentacaoAtual === 'SAIU_CARTEIRA_ANTERIOR') {
+        badge.className = "px-2.5 py-1 rounded-full font-extrabold text-xs bg-amber-100 text-amber-950";
+        resumoFin.innerHTML = `Histórico destes clientes: <b class="text-amber-900">${formatarMoeda(somaAnt)}</b> (Ano Ant.) &bull; <b class="text-sky-800">${formatarMoeda(somaAtu)}</b> (Ano Atual)`;
+      } else if (tipoModalMovimentacaoAtual === 'SAIU') {
+        badge.className = "px-2.5 py-1 rounded-full font-extrabold text-xs bg-rose-100 text-rose-900";
+        resumoFin.innerHTML = `Faturamento histórico perdido: <b class="text-rose-800">${formatarMoeda(somaAnt)}</b>`;
+      } else {
+        badge.className = "px-2.5 py-1 rounded-full font-extrabold text-xs bg-purple-100 text-purple-900";
+        resumoFin.innerHTML = `Faturamento já gerado pelos novos: <b class="text-emerald-800">${formatarMoeda(somaAtu)}</b>`;
+      }
+      badge.textContent = `${lista.length} cliente(s)`;
+
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">Nenhum cliente encontrado nesta categoria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(cli => {
+        const itens = cli.itensAnterior.length > 0 ? cli.itensAnterior : cli.itensAtual;
+        const topProds = [...new Set(itens.map(i => i.produto))].slice(0, 2).join(', ');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3">
+              <div class="font-bold text-slate-900">${cli.nome}</div>
+              <div class="text-[10px] text-slate-500">${cli.codigo ? 'Cód: ' + cli.codigo : ''}</div>
+            </td>
+            <td class="py-2 px-2.5 text-slate-600">${cli.municipio}</td>
+            <td class="py-2 px-2.5 text-right font-bold text-slate-800">${formatarMoeda(cli.totalAnterior)}</td>
+            <td class="py-2 px-2.5 text-right font-bold text-sky-700">${formatarMoeda(cli.totalAtual)}</td>
+            <td class="py-2 px-3 text-[11px] text-slate-600">${topProds || '<span class="italic text-slate-400">Sem compras registradas</span>'}</td>
+            <td class="py-2 px-2.5 text-center whitespace-nowrap">
+              <button onclick="enviarZapCliente('${cli.chave}')" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded cursor-pointer" title="Chamar no WhatsApp">
+                <i class="fa-brands fa-whatsapp text-base"></i>
+              </button>
+              <button onclick="fecharModalListaMovimentacao(); abrirDetalhesCliente('${cli.chave}');" class="p-1.5 text-slate-500 hover:bg-slate-100 rounded cursor-pointer" title="Ver Detalhes">
+                <i class="fa-solid fa-eye text-sm"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function aplicarMovimentacaoNaTabelaPrincipal() {
+      let filtroVal = 'SAIU_CARTEIRA';
+      if (tipoModalMovimentacaoAtual === 'SAIU_CARTEIRA_ANTERIOR') filtroVal = 'SAIU_CARTEIRA_ANTERIOR';
+      else if (tipoModalMovimentacaoAtual === 'ENTROU') filtroVal = 'ENTROU_CARTEIRA';
+      fecharModalListaMovimentacao();
+      ativarFiltroDiretoMovimentacao(filtroVal);
+    }
+
+    function exportarCSVMovimentacaoModal() {
+      const busca = document.getElementById('buscaModalMovimentacao')?.value || '';
+      const lista = obterListaMovimentacao(tipoModalMovimentacaoAtual, busca);
+      let csv = "Codigo,Cliente,Regiao,Status Carteira,Total Ano Anterior,Total Ano Atual\n";
+      lista.forEach(c => {
+        const st = tipoModalMovimentacaoAtual === 'SAIU_CARTEIRA_ANTERIOR' ? 'SAIU_DA_CARTEIRA_ANTERIOR' : c.movimentacao;
+        csv += `"${c.codigo}","${c.nome}","${c.municipio}","${st}",${c.totalAnterior.toFixed(2)},${c.totalAtual.toFixed(2)}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      let nomeArq = 'clientes_que_sairam_carteira';
+      if (tipoModalMovimentacaoAtual === 'SAIU_CARTEIRA_ANTERIOR') nomeArq = 'clientes_sairam_carteira_anterior';
+      else if (tipoModalMovimentacaoAtual === 'ENTROU') nomeArq = 'clientes_novos_entraram_carteira';
+      a.download = `${nomeArq}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function ativarFiltroDiretoMovimentacao(tipoFiltro) {
+      const selStatus = document.getElementById('filtroStatus');
+      const selMes = document.getElementById('filtroMes');
+      if (selStatus) selStatus.value = tipoFiltro;
+      if (selMes) selMes.value = '';
+      sincronizarBotoesMovimentacao();
+      aplicarFiltros();
+    }
+
+    function sincronizarBotoesMovimentacao() {
+      const val = document.getElementById('filtroStatus')?.value || '';
+      const btnSairam = document.getElementById('btnFiltroSairam');
+      const btnSairamCarteiraAnterior = document.getElementById('btnFiltroSairamCarteiraAnterior');
+      const btnEntraram = document.getElementById('btnFiltroEntraram');
+      const tituloTabela = document.getElementById('tituloTabelaCarteira');
+
+      if (btnSairam) {
+        btnSairam.className = (val === 'SAIU_CARTEIRA')
+          ? "px-3 py-1.5 rounded-lg border border-rose-800 bg-rose-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+          : "px-3 py-1.5 rounded-lg border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-2xs";
+      }
+
+      if (btnSairamCarteiraAnterior) {
+        btnSairamCarteiraAnterior.className = (val === 'SAIU_CARTEIRA_ANTERIOR')
+          ? "px-3 py-1.5 rounded-lg border border-amber-800 bg-amber-600 text-white font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+          : "px-3 py-1.5 rounded-lg border border-amber-400 bg-amber-50 hover:bg-amber-100 text-amber-950 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-2xs";
+      }
+
+      if (btnEntraram) {
+        btnEntraram.className = (val === 'ENTROU_CARTEIRA')
+          ? "px-3 py-1.5 rounded-lg border border-purple-800 bg-purple-700 text-white font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-sm"
+          : "px-3 py-1.5 rounded-lg border border-purple-300 bg-purple-50 hover:bg-purple-100 text-purple-900 font-extrabold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-2xs";
+      }
+
+      if (tituloTabela) {
+        if (val === 'SAIU_CARTEIRA') {
+          tituloTabela.innerHTML = `<i class="fa-solid fa-arrow-right-from-bracket text-rose-600"></i> Lista de Clientes que Saíram da Carteira (Resgate)`;
+        } else if (val === 'SAIU_CARTEIRA_ANTERIOR') {
+          tituloTabela.innerHTML = `<i class="fa-solid fa-user-minus text-amber-600"></i> Clientes que Estavam na Carteira Anterior e Não Estão na Carteira Atual`;
+        } else if (val === 'ENTROU_CARTEIRA') {
+          tituloTabela.innerHTML = `<i class="fa-solid fa-user-plus text-purple-600"></i> Lista de Novos Clientes que Entraram na Carteira`;
+        } else {
+          tituloTabela.innerHTML = `<i class="fa-solid fa-bullseye text-emerald-600"></i> Carteira de Prospecção, Movimentação & Estoque`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO: GESTÃO DE CARTEIRAS (CARTEIRA ANTERIOR & CARTEIRA ATUAL)
+    // =========================================================================
+    function abrirModalCarteira(aba = 'atual') {
+      abaCarteiraModalAtiva = aba || 'atual';
+      document.getElementById('modalCarteira').classList.remove('hidden');
+      document.getElementById('statusLeituraCarteira').classList.add('hidden');
+      document.getElementById('boxDiagnosticoCarteira').classList.add('hidden');
+      alternarAbaCarteiraModal(abaCarteiraModalAtiva);
+    }
+
+    function fecharModalCarteira() {
+      document.getElementById('modalCarteira').classList.add('hidden');
+    }
+
+    function alternarAbaCarteiraModal(aba) {
+      abaCarteiraModalAtiva = aba;
+      const header = document.getElementById('headerModalCarteira');
+      const titulo = document.getElementById('tituloModalCarteira');
+      const sub = document.getElementById('subtituloModalCarteira');
+      const tabAnt = document.getElementById('tabCarteiraAnterior');
+      const tabAtu = document.getElementById('tabCarteiraAtual');
+      const dropzone = document.getElementById('dropzoneCarteira');
+      const tituloDrop = document.getElementById('tituloDropzoneCarteira');
+      const lblForm = document.getElementById('lblFormManualCarteira');
+      const tituloLista = document.getElementById('tituloListaCarteiraModal');
+
+      if (aba === 'anterior') {
+        header.className = "p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-violet-900 text-white sticky top-0 z-20";
+        titulo.textContent = "Carteira Anterior (Base de Comparação)";
+        sub.textContent = "Importe a lista da Carteira Anterior para identificar quem saiu na Carteira Atual";
+        tabAnt.className = "py-2 px-3 rounded-lg font-extrabold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer bg-violet-700 text-white shadow-xs";
+        tabAtu.className = "py-2 px-3 rounded-lg font-extrabold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer text-slate-600 hover:bg-white";
+        dropzone.className = "border-2 border-dashed border-violet-400 bg-violet-50/70 hover:bg-violet-50 rounded-2xl p-5 text-center transition cursor-pointer relative";
+        tituloDrop.textContent = "Importar Lista de Clientes da CARTEIRA ANTERIOR (Excel .xls/.xlsx ou PDF)";
+        lblForm.innerHTML = '<i class="fa-solid fa-user-plus text-violet-600"></i> Adicionar Cliente Manualmente na Carteira Anterior:';
+        tituloLista.textContent = "Clientes na Carteira Anterior";
+      } else {
+        header.className = "p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-purple-900 text-white sticky top-0 z-20";
+        titulo.textContent = "Carteira Atual de Clientes (Lista Oficial Hoje)";
+        sub.textContent = "Importe sua lista oficial de clientes atuais para comparar quem entrou e quem saiu";
+        tabAtu.className = "py-2 px-3 rounded-lg font-extrabold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer bg-purple-700 text-white shadow-xs";
+        tabAnt.className = "py-2 px-3 rounded-lg font-extrabold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer text-slate-600 hover:bg-white";
+        dropzone.className = "border-2 border-dashed border-purple-400 bg-purple-50/70 hover:bg-purple-50 rounded-2xl p-5 text-center transition cursor-pointer relative";
+        tituloDrop.textContent = "Importar Lista de Clientes ATUAIS (Excel .xls/.xlsx ou PDF)";
+        lblForm.innerHTML = '<i class="fa-solid fa-user-plus text-purple-600"></i> Adicionar Cliente Manualmente na Carteira Atual:';
+        tituloLista.textContent = "Clientes na Carteira Atual";
+      }
+
+      document.getElementById('statusLeituraCarteira').classList.add('hidden');
+      document.getElementById('boxDiagnosticoCarteira').classList.add('hidden');
+      renderizarTabelaCarteiraModal();
+    }
+
+    function criarIndiceListaClientes(lista) {
+      const porCodigo = new Set();
+      const porCpf = new Set();
+      const porNome = new Set();
+
+      if (Array.isArray(lista)) {
+        lista.forEach(c => {
+          const codNorm = normalizarCodigoCliente(c.codigo);
+          if (codNorm) porCodigo.add(codNorm);
+
+          const docNorm = normalizarDocumentoCliente(c.cpf);
+          if (docNorm) porCpf.add(docNorm);
+
+          const nomeNorm = normalizarNomeCliente(c.nome);
+          if (nomeNorm) porNome.add(nomeNorm);
+        });
+      }
+
+      return {
+        importada: Array.isArray(lista) && lista.length > 0,
+        porCodigo,
+        porCpf,
+        porNome
+      };
+    }
+
+    function criarIndiceCarteiraOficial() {
+      return criarIndiceListaClientes(carteiraOficial?.clientes);
+    }
+
+    function criarIndiceCarteiraMesPassado() {
+      return criarIndiceListaClientes(carteiraMesPassado?.clientes);
+    }
+
+    function clienteEstaNaCarteiraOficial(cli, indice) {
+      if (!indice.importada) return null;
+
+      const codNorm = normalizarCodigoCliente(cli.codigo);
+      if (codNorm && indice.porCodigo.has(codNorm)) return true;
+
+      const docNorm = normalizarDocumentoCliente(cli.cpf);
+      if (docNorm && indice.porCpf.has(docNorm)) return true;
+
+      const nomeNorm = normalizarNomeCliente(cli.nome);
+      if (nomeNorm && indice.porNome.has(nomeNorm)) return true;
+
+      return false;
+    }
+
+    async function adicionarClienteCarteiraManual(e) {
+      e.preventDefault();
+      const codigo = normalizarCodigoCliente(document.getElementById('cartCodManual').value.trim());
+      const nome = document.getElementById('cartNomeManual').value.trim().toUpperCase();
+      const regiao = document.getElementById('cartRegManual').value.trim().toUpperCase() || 'Região';
+
+      if (!nome) return;
+      const alvo = abaCarteiraModalAtiva === 'anterior' ? carteiraMesPassado : carteiraOficial;
+      const chave = codigo || normalizarNomeCliente(nome);
+      const idx = alvo.clientes.findIndex(c =>
+        (codigo && normalizarCodigoCliente(c.codigo) === codigo) ||
+        normalizarNomeCliente(c.nome) === normalizarNomeCliente(nome)
+      );
+
+      if (idx === -1) {
+        alvo.clientes.unshift({
+          chave,
+          codigo,
+          nome,
+          cpf: '',
+          municipio: regiao
+        });
+      }
+
+      alvo.dataAtualizacao = new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      if (abaCarteiraModalAtiva === 'anterior') await salvarCarteiraMesPassado();
+      else await salvarCarteiraOficial();
+
+      atualizarContadoresTopo();
+      renderizarTabelaCarteiraModal();
+      aplicarFiltros();
+      e.target.reset();
+    }
+
+    async function removerClienteCarteira(idx) {
+      if (abaCarteiraModalAtiva === 'anterior') {
+        carteiraMesPassado.clientes.splice(idx, 1);
+        await salvarCarteiraMesPassado();
+      } else {
+        carteiraOficial.clientes.splice(idx, 1);
+        await salvarCarteiraOficial();
+      }
+      atualizarContadoresTopo();
+      renderizarTabelaCarteiraModal();
+      aplicarFiltros();
+    }
+
+    async function limparCarteiraAtivaModal() {
+      const label = abaCarteiraModalAtiva === 'anterior' ? 'Carteira Anterior' : 'Carteira Atual';
+      if (!confirm(`Deseja zerar a lista de clientes da ${label}?`)) return;
+      if (abaCarteiraModalAtiva === 'anterior') {
+        carteiraMesPassado = { dataAtualizacao: null, clientes: [] };
+        await salvarCarteiraMesPassado();
+      } else {
+        carteiraOficial = { dataAtualizacao: null, clientes: [] };
+        await salvarCarteiraOficial();
+      }
+      atualizarContadoresTopo();
+      renderizarTabelaCarteiraModal();
+      aplicarFiltros();
+    }
+
+    function renderizarTabelaCarteiraModal() {
+      const container = document.getElementById('listaCarteiraModalContainer');
+      const busca = normalizar(document.getElementById('buscaCarteiraModal')?.value || '');
+      const alvo = abaCarteiraModalAtiva === 'anterior' ? carteiraMesPassado : carteiraOficial;
+
+      document.getElementById('tabCountCartAnterior').textContent = carteiraMesPassado.clientes.length;
+      document.getElementById('tabCountCartAtual').textContent = carteiraOficial.clientes.length;
+      document.getElementById('contagemCarteiraModal').textContent = alvo.clientes.length;
+      document.getElementById('dataAtualizacaoCarteiraModal').textContent = alvo.dataAtualizacao
+        ? `Atualizado em: ${alvo.dataAtualizacao}`
+        : 'Nenhuma lista importada ainda';
+
+      const carteiraConsolidada = consolidarCarteiraClientes();
+      const sairamCarteiraAnterior = carteiraConsolidada.filter(c => c.saiuDesdeMesPassado).length;
+      const novos = carteiraConsolidada.filter(c => c.movimentacao === 'ENTROU').length;
+
+      document.getElementById('resCarteiraMesPassado').textContent = carteiraMesPassado.clientes.length;
+      document.getElementById('resCarteiraTotal').textContent = carteiraOficial.clientes.length;
+      document.getElementById('resCarteiraSairamMesPassado').textContent = sairamCarteiraAnterior;
+      document.getElementById('resCarteiraNovos').textContent = novos;
+
+      const filtrados = alvo.clientes
+        .map((cli, originalIdx) => ({ ...cli, originalIdx }))
+        .filter(c => !busca || normalizar(c.nome).includes(busca) || (c.codigo && String(c.codigo).includes(busca)) || normalizar(c.municipio).includes(busca));
+
+      if (filtrados.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-slate-400">Nenhum cliente encontrado nesta lista.</div>';
+        return;
+      }
+
+      container.innerHTML = filtrados.slice(0, 200).map(c => `
+        <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs hover:bg-slate-50">
+          <div class="min-w-0 flex-1">
+            <span class="font-bold text-slate-800">${c.codigo ? `<span class="text-purple-700 font-mono mr-1">${c.codigo}</span>` : ''}${c.nome}</span>
+            <span class="text-[10px] text-slate-500 ml-2">${c.municipio || ''}</span>
+          </div>
+          <button onclick="removerClienteCarteira(${c.originalIdx})" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" title="Remover cliente">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function processarArquivoCarteira(file) {
+      if (!file) return;
+      const nomeArq = file.name.toLowerCase();
+      if (nomeArq.endsWith('.xls') || nomeArq.endsWith('.xlsx') || nomeArq.endsWith('.csv')) {
+        await processarExcelCarteira(file);
+      } else {
+        await processarPDFCarteira(file);
+      }
+    }
+
+    async function processarExcelCarteira(file) {
+      const status = document.getElementById('statusLeituraCarteira');
+      const boxDiag = document.getElementById('boxDiagnosticoCarteira');
+      const txtDiag = document.getElementById('textoDiagnosticoCarteira');
+
+      status.classList.remove('hidden');
+      boxDiag.classList.add('hidden');
+      status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-amber-100 text-amber-900 mt-1";
+      status.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> Lendo lista de clientes "${file.name}"...`;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const linhas = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+        let idxHeader = -1;
+        let cols = { cod: -1, nome: -1, cpf: -1, regiao: -1 };
+
+        for (let i = 0; i < Math.min(linhas.length, 25); i++) {
+          const rowNorm = linhas[i].map(c => normalizar(c));
+          const cNome = rowNorm.findIndex(c =>
+            (c.includes('parceiro') || c.includes('cliente') || c.includes('razao') || c.includes('nome') || c.includes('ator')) &&
+            !c.includes('codigo') &&
+            !c.includes('vendedor') &&
+            !c.includes('consultor') &&
+            !c.includes('gerente') &&
+            !c.includes('regiao') &&
+            !c.includes('grupo') &&
+            !c.includes('tipo')
+          );
+
+          if (cNome !== -1) {
+            idxHeader = i;
+            cols.nome = cNome;
+            cols.cod = rowNorm.findIndex(c =>
+              (c.includes('codigo') || c === 'cod' || c === 'cod.') &&
+              !c.includes('vendedor') &&
+              !c.includes('regiao') &&
+              !c.includes('empresa') &&
+              !c.includes('cfo')
+            );
+            cols.cpf = rowNorm.findIndex(c => c.includes('cpf') || c.includes('cnpj') || c.includes('documento'));
+            cols.regiao = rowNorm.findIndex(c => c.includes('regiao') || c.includes('municipio') || c.includes('cidade'));
+            break;
+          }
+        }
+
+        const novosClientes = [];
+        const chavesVistas = new Set();
+        const inicio = idxHeader >= 0 ? idxHeader + 1 : 0;
+
+        for (let r = inicio; r < linhas.length; r++) {
+          const row = linhas[r];
+          if (!row || row.length === 0) continue;
+
+          let cod = '';
+          let nome = '';
+          let cpf = '';
+          let regiao = 'Região';
+
+          if (idxHeader >= 0) {
+            nome = String(row[cols.nome] || '').trim();
+            if (cols.cod !== -1) cod = normalizarCodigoCliente(row[cols.cod]);
+            if (cols.cpf !== -1) cpf = normalizarDocumentoCliente(row[cols.cpf]);
+            if (cols.regiao !== -1 && row[cols.regiao]) regiao = String(row[cols.regiao]).trim().replace(/^\d+\s*-\s*/, '');
+
+            const mSplit = nome.match(/^0*([14]\d{6,8})\s*[-–]?\s+([A-ZÀ-Ú].+)$/i);
+            if (mSplit) {
+              if (!cod) cod = normalizarCodigoCliente(mSplit[1]);
+              nome = mSplit[2].trim();
+            }
+          } else {
+            const strRow = row.map(c => (c === null || c === undefined) ? '' : String(c).trim()).filter(Boolean);
+            if (strRow.length === 0) continue;
+
+            for (let c = 0; c < strRow.length; c++) {
+              const cel = strRow[c];
+
+              if (/^\d{7,8}\s*-\s*[A-Z\s]+\s*-\s*[A-Z]{2}$/i.test(cel) || /^[A-ZÀ-Ú\s]{3,35}\/[A-Z]{2}$/i.test(cel)) {
+                regiao = cel.replace(/^\d+\s*-\s*/, '');
+                continue;
+              }
+
+              const mInline = cel.match(/^0*([14]\d{6,8})\s*[-–]?\s+([A-ZÀ-Ú][A-ZÀ-Ú\s.\-']+)$/i);
+              if (mInline) {
+                cod = normalizarCodigoCliente(mInline[1]);
+                nome = mInline[2].trim();
+                continue;
+              }
+
+              if (/^0*[14]\d{6,8}(?:\.0+)?$/.test(cel) && !cod) {
+                cod = normalizarCodigoCliente(cel);
+                for (let k = c + 1; k < strRow.length; k++) {
+                  const cand = strRow[k];
+                  if (cand.length >= 4 && /[A-ZÀ-Ú]{3,}/i.test(cand) && !/^(CPF|CNPJ|ATIVO|INATIVO|SIM|NAO|NÃO|\d)/i.test(cand) && !cand.includes('/')) {
+                    nome = cand;
+                    break;
+                  }
+                }
+                continue;
+              }
+
+              if (/^[\d.\-\/]{11,18}$/.test(cel) && !cpf) {
+                const docCand = normalizarDocumentoCliente(cel);
+                if (docCand.length === 11 || docCand.length === 14) cpf = docCand;
+                continue;
+              }
+
+              if (!nome && cel.length >= 5 && /[A-ZÀ-Ú]{3,}\s+[A-ZÀ-Ú]{2,}/i.test(cel) && !/^(TOTAL|SUBTOTAL|CLIENTE|PARCEIRO|CODIGO|REGIAO|MUNICIPIO|VENDEDOR|CONSULTOR|RELATORIO|TERRA FERTIL)/i.test(cel)) {
+                nome = cel;
+              }
+            }
+          }
+
+          if (!nome || nome.length < 3 || /^(total|subtotal|cliente|parceiro|razao|descricao|descrição|vendedor|consultor|relatorio|relatório)/i.test(nome)) continue;
+
+          const chave = cod || normalizarNomeCliente(nome);
+          if (!chavesVistas.has(chave)) {
+            chavesVistas.add(chave);
+            novosClientes.push({
+              chave,
+              codigo: cod,
+              nome: nome.toUpperCase(),
+              cpf,
+              municipio: regiao || 'Região'
+            });
+          }
+        }
+
+        if (novosClientes.length === 0) {
+          status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-rose-100 text-rose-800 mt-1";
+          status.textContent = "Não foi possível identificar os clientes na planilha. Veja a estrutura abaixo:";
+          boxDiag.classList.remove('hidden');
+          txtDiag.textContent = linhas.slice(0, 12)
+            .map((r, i) => `L${i + 1}: ${r.map((cell, ci) => cell !== '' ? `[C${ci}:${cell}]` : '').filter(Boolean).join(' ')}`)
+            .join('\n');
+          return;
+        }
+
+        const pacoteSalvo = {
+          dataAtualizacao: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          clientes: novosClientes
+        };
+
+        if (abaCarteiraModalAtiva === 'anterior') {
+          carteiraMesPassado = pacoteSalvo;
+          await salvarCarteiraMesPassado();
+        } else {
+          carteiraOficial = pacoteSalvo;
+          await salvarCarteiraOficial();
+        }
+
+        atualizarContadoresTopo();
+        popularDropdownMunicipios();
+        aplicarFiltros();
+        renderizarTabelaCarteiraModal();
+
+        const destTexto = abaCarteiraModalAtiva === 'anterior' ? 'Carteira Anterior' : 'Carteira Atual';
+        status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 mt-1";
+        status.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Sucesso! ${novosClientes.length} clientes salvos na ${destTexto}.`;
+      } catch (err) {
+        status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-rose-100 text-rose-800 mt-1";
+        status.textContent = "Erro ao ler planilha: " + err.message;
+      }
+    }
+
+    async function processarPDFCarteira(file) {
+      if (!file) return;
+      const status = document.getElementById('statusLeituraCarteira');
+      status.classList.remove('hidden');
+      status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-amber-100 text-amber-900 mt-1";
+      status.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-purple-600"></i> Lendo lista de clientes no PDF...`;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const novosClientes = [];
+        const chavesVistas = new Set();
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const textContent = await page.getTextContent();
+          const texto = textContent.items.map(i => i.str).join(' ').replace(/\s+/g, ' ');
+
+          const regexCli = /\b0*([14]\d{6,8})\s+([A-ZÀ-Ú][A-ZÀ-Ú\s.\-']{4,55}?)(?=\s+(?:CPF|CNPJ|\d{10,14}|[A-Z\s]+\/[A-Z]{2}|0*[14]\d{6,8}|$))/g;
+          let m;
+          while ((m = regexCli.exec(texto)) !== null) {
+            const cod = normalizarCodigoCliente(m[1]);
+            const nome = m[2].trim();
+            if (nome.length >= 4 && !chavesVistas.has(cod)) {
+              chavesVistas.add(cod);
+              novosClientes.push({ chave: cod, codigo: cod, nome: nome.toUpperCase(), cpf: '', municipio: 'Região' });
+            }
+          }
+        }
+
+        if (novosClientes.length === 0) {
+          status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-rose-100 text-rose-800 mt-1";
+          status.textContent = "Não foi possível extrair clientes deste PDF. Tente exportar em Excel (.xls/.xlsx).";
+          return;
+        }
+
+        const pacoteSalvo = {
+          dataAtualizacao: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          clientes: novosClientes
+        };
+
+        if (abaCarteiraModalAtiva === 'anterior') {
+          carteiraMesPassado = pacoteSalvo;
+          await salvarCarteiraMesPassado();
+        } else {
+          carteiraOficial = pacoteSalvo;
+          await salvarCarteiraOficial();
+        }
+
+        atualizarContadoresTopo();
+        aplicarFiltros();
+        renderizarTabelaCarteiraModal();
+
+        status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 mt-1";
+        status.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Sucesso! ${novosClientes.length} clientes importados do PDF.`;
+      } catch (err) {
+        status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-rose-100 text-rose-800 mt-1";
+        status.textContent = "Erro ao ler PDF: " + err.message;
+      }
+    }
+
+    // =========================================================================
+    // IMPORTADOR DE VENDAS (EXCEL .XLS / .XLSX)
+    // =========================================================================
+    function abrirModalImportacao(tipo) {
+      modoImportacaoAtual = tipo;
+      const modal = document.getElementById('modalImportarPDF');
+      const titulo = document.getElementById('tituloModalImportar');
+      const sub = document.getElementById('subtituloModalImportar');
+      const header = document.getElementById('headerModalImportar');
+
+      if (tipo === 'anterior') {
+        titulo.textContent = "Importar Vendas do ANO ANTERIOR (Excel .xls/.xlsx)";
+        sub.textContent = "Ex: Saídas Faturadas - 2025.xls";
+        header.className = "p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-emerald-900 text-white";
+      } else {
+        titulo.textContent = "Importar Vendas do ANO ATUAL (Excel .xls/.xlsx)";
+        sub.textContent = "Ex: Saídas Faturadas - 2026.xls";
+        header.className = "p-4 sm:p-5 border-b border-slate-200 flex justify-between items-center bg-sky-800 text-white";
+      }
+
+      document.getElementById('boxProgressoPDF').classList.add('hidden');
+      document.getElementById('boxDiagnosticoExcel').classList.add('hidden');
+      document.getElementById('inputArquivoVendas').value = '';
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalImportacao() {
+      document.getElementById('modalImportarPDF').classList.add('hidden');
+    }
+
+    async function processarPlanilhaExcelVendas(file) {
+      if (!file) return;
+      const boxProg = document.getElementById('boxProgressoPDF');
+      const txtProg = document.getElementById('textoProgressoPDF');
+      const pctProg = document.getElementById('pctProgressoPDF');
+      const barProg = document.getElementById('barraProgressoPDF');
+      const detProg = document.getElementById('detalheProgressoPDF');
+      const boxDiag = document.getElementById('boxDiagnosticoExcel');
+      const txtDiag = document.getElementById('textoDiagnosticoExcel');
+
+      boxProg.classList.remove('hidden');
+      boxDiag.classList.add('hidden');
+      txtProg.textContent = `Lendo planilha "${file.name}"...`;
+      pctProg.textContent = "35%";
+      barProg.style.width = "35%";
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+        const primeiraAba = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[primeiraAba];
+
+        const linhas = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+        pctProg.textContent = "70%";
+        barProg.style.width = "70%";
+        txtProg.textContent = `Processando ${linhas.length.toLocaleString('pt-BR')} registros...`;
+        await new Promise(r => setTimeout(r, 10));
+
+        let idxHeader = -1;
+        let cols = {
+          regiao: 0,
+          codParceiro: 1,
+          nomeParceiro: 2,
+          nota: 4,
+          emissao: 6,
+          codProduto: 15,
+          descProduto: 16,
+          unidade: 17,
+          qtde: 18,
+          vlUnit: 19,
+          vlLiq: 20,
+          cpf: 25
+        };
+
+        for (let i = 0; i < Math.min(linhas.length, 15); i++) {
+          const rowNorm = linhas[i].map(c => normalizar(c));
+          const achouParceiro = rowNorm.findIndex(c => c.includes('parceiro') && (c.includes('descricao') || c.includes('ator')));
+          const achouProduto = rowNorm.findIndex(c => c.includes('produto') && c.includes('descricao'));
+
+          if (achouParceiro !== -1 || achouProduto !== -1) {
+            idxHeader = i;
+            const findCol = (pred) => rowNorm.findIndex(pred);
+
+            const cReg = findCol(c => c.includes('regiao'));
+            const cCodCli = findCol(c => c.includes('codigo') && c.includes('parceiro'));
+            const cNomeCli = findCol(c => (c.includes('descricao') || c.includes('nome')) && c.includes('parceiro'));
+            const cNota = findCol(c => c === 'nota' || c.includes('documento'));
+            const cEmis = findCol(c => c.includes('emissao'));
+            const cCodProd = findCol(c => c.includes('codigo') && c.includes('produto'));
+            const cDescProd = findCol(c => c.includes('descricao') && c.includes('produto'));
+            const cUn = findCol(c => c.includes('unidade'));
+            const cQtd = findCol(c => c === 'qtde' || c.includes('quantidade'));
+            const cVlUnit = findCol(c => c.includes('vlun') || c.includes('unitario'));
+            const cVlLiq = findCol(c => c === 'vliq' || c.includes('liquido') || c.includes('valor total'));
+            const cCpf = findCol(c => c.includes('cnpj') || c.includes('cpf'));
+
+            if (cReg !== -1) cols.regiao = cReg;
+            if (cCodCli !== -1) cols.codParceiro = cCodCli;
+            if (cNomeCli !== -1) cols.nomeParceiro = cNomeCli;
+            if (cNota !== -1) cols.nota = cNota;
+            if (cEmis !== -1) cols.emissao = cEmis;
+            if (cCodProd !== -1) cols.codProduto = cCodProd;
+            if (cDescProd !== -1) cols.descProduto = cDescProd;
+            if (cUn !== -1) cols.unidade = cUn;
+            if (cQtd !== -1) cols.qtde = cQtd;
+            if (cVlUnit !== -1) cols.vlUnit = cVlUnit;
+            if (cVlLiq !== -1) cols.vlLiq = cVlLiq;
+            if (cCpf !== -1) cols.cpf = cCpf;
+            break;
+          }
+        }
+
+        const registrosExtraidos = [];
+        const inicioDados = idxHeader >= 0 ? idxHeader + 1 : 0;
+
+        for (let r = inicioDados; r < linhas.length; r++) {
+          const row = linhas[r];
+          if (!row || row.length < 5) continue;
+
+          const nomeCli = String(row[cols.nomeParceiro] || '').trim();
+          const descProd = String(row[cols.descProduto] || '').trim();
+          const total = parseNumeroFlex(row[cols.vlLiq]);
+
+          if (!nomeCli || !descProd || total <= 0) continue;
+          if (/^(total|descricao|descrição)/i.test(nomeCli) || /^(total|descricao|descrição)/i.test(descProd)) continue;
+
+          const codCli = normalizarCodigoCliente(row[cols.codParceiro]);
+          const regiaoRaw = String(row[cols.regiao] || 'Região').trim().replace(/^\d+\s*-\s*/, '');
+          const nota = String(row[cols.nota] || '').trim();
+          const codProd = String(row[cols.codProduto] || '').trim();
+          const unidade = String(row[cols.unidade] || 'UN').trim().toUpperCase();
+          const qtd = parseNumeroFlex(row[cols.qtde]);
+          const unitario = parseNumeroFlex(row[cols.vlUnit]) || (qtd > 0 ? total / qtd : total);
+          const cpf = normalizarDocumentoCliente(row[cols.cpf]);
+
+          const dtParsed = parseDataExcel(row[cols.emissao]) || { data: '01/01/2025', mes: '01' };
+
+          registrosExtraidos.push({
+            codigo: codCli,
+            nome: nomeCli.toUpperCase(),
+            cpf: cpf,
+            propriedade: codCli ? `Cód. Parceiro: ${codCli}` : 'Produtor Rural',
+            municipio: regiaoRaw || 'Região',
+            data: dtParsed.data,
+            mes: dtParsed.mes,
+            nota: nota ? `NF ${nota}` : '',
+            codProd: codProd,
+            produto: descProd.toUpperCase(),
+            unidade: unidade,
+            qtd: qtd,
+            unitario: unitario,
+            total: total,
+            categoria: classificarCategoriaProduto(descProd)
+          });
+        }
+
+        if (registrosExtraidos.length === 0) {
+          txtProg.textContent = "Não foi possível ler as linhas";
+          boxDiag.classList.remove('hidden');
+          const amostra = linhas.slice(0, 15)
+            .map((r, i) => `L${i + 1}: ${r.map((cell, ci) => cell !== '' ? `[C${ci}:${cell}]` : '').filter(Boolean).join(' ')}`)
+            .join('\n');
+          txtDiag.textContent = amostra || "(Planilha vazia)";
+          return;
+        }
+
+        pctProg.textContent = "95%";
+        barProg.style.width = "95%";
+        txtProg.textContent = "Salvando no banco de dados local...";
+
+        baseVendas[modoImportacaoAtual] = registrosExtraidos;
+        await salvarBase();
+
+        const selMes = document.getElementById('filtroMes');
+        if (selMes) selMes.value = '';
+
+        atualizarContadoresTopo();
+        popularDropdownMunicipios();
+        aplicarFiltros();
+
+        const totalClientesUnicos = new Set(registrosExtraidos.map(r => r.codigo || normalizarNomeCliente(r.nome))).size;
+        pctProg.textContent = "100%";
+        barProg.style.width = "100%";
+        txtProg.textContent = "Importação concluída com sucesso!";
+        detProg.innerHTML = `<b class="text-emerald-700">${totalClientesUnicos.toLocaleString('pt-BR')} clientes</b> e <b>${registrosExtraidos.length.toLocaleString('pt-BR')} lançamentos</b> carregados!`;
+        setTimeout(() => fecharModalImportacao(), 1100);
+
+      } catch (err) {
+        console.error(err);
+        txtProg.textContent = "Erro ao ler planilha: " + err.message;
+      }
+    }
+
+    // =========================================================================
+    // MÓDULO DE ESTOQUE ATUAL (EXCEL + PDF)
+    // =========================================================================
+    function abrirModalEstoque() {
+      document.getElementById('modalEstoque').classList.remove('hidden');
+      document.getElementById('statusLeituraEstoque').classList.add('hidden');
+      document.getElementById('boxDiagnosticoEstoque').classList.add('hidden');
+      renderizarTabelaEstoqueModal();
+    }
+
+    function fecharModalEstoque() {
+      document.getElementById('modalEstoque').classList.add('hidden');
+    }
+
+    async function adicionarItemEstoqueManual(e) {
+      e.preventDefault();
+      const nome = document.getElementById('estNomeManual').value.trim().toUpperCase();
+      const saldo = parseFloat(document.getElementById('estQtdManual').value) || 0;
+      const unidade = document.getElementById('estUnManual').value;
+
+      if (!nome) return;
+      const chave = normalizar(nome).trim();
+      const idx = estoqueAtual.itens.findIndex(it => it.chave === chave);
+
+      if (idx !== -1) {
+        estoqueAtual.itens[idx].saldo = saldo;
+        estoqueAtual.itens[idx].unidade = unidade;
+      } else {
+        estoqueAtual.itens.unshift({
+          codigo: '',
+          nome,
+          chave,
+          tokens: extrairTokens(nome),
+          saldo,
+          unidade
+        });
+      }
+
+      estoqueAtual.dataAtualizacao = new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      await salvarEstoque();
+      atualizarContadoresTopo();
+      renderizarTabelaEstoqueModal();
+      aplicarFiltros();
+      e.target.reset();
+    }
+
+    async function removerItemEstoque(idx) {
+      estoqueAtual.itens.splice(idx, 1);
+      await salvarEstoque();
+      atualizarContadoresTopo();
+      renderizarTabelaEstoqueModal();
+      aplicarFiltros();
+    }
+
+    async function limparEstoqueAtual() {
+      if (!confirm("Deseja zerar todos os itens do Estoque Atual?")) return;
+      estoqueAtual = { dataAtualizacao: null, itens: [] };
+      filtroSoEstoqueAtivo = false;
+      await salvarEstoque();
+      atualizarContadoresTopo();
+      renderizarTabelaEstoqueModal();
+      aplicarFiltros();
+    }
+
+    function renderizarTabelaEstoqueModal() {
+      const container = document.getElementById('listaEstoqueModalContainer');
+      const busca = normalizar(document.getElementById('buscaEstoqueModal')?.value || '');
+      document.getElementById('contagemItensEstoqueModal').textContent = estoqueAtual.itens.length;
+      document.getElementById('dataAtualizacaoEstoqueModal').textContent = estoqueAtual.dataAtualizacao
+        ? `Atualizado em: ${estoqueAtual.dataAtualizacao}`
+        : 'Nenhuma importação realizada ainda';
+
+      const filtrados = estoqueAtual.itens
+        .map((item, originalIdx) => ({ ...item, originalIdx }))
+        .filter(it => !busca || normalizar(it.nome).includes(busca) || (it.codigo && String(it.codigo).includes(busca)));
+
+      if (filtrados.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-slate-400">Nenhum produto encontrado no estoque.</div>';
+        return;
+      }
+
+      container.innerHTML = filtrados.slice(0, 200).map(it => {
+        const emFalta = Number(it.saldo) <= 0;
+        return `
+          <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs hover:bg-slate-50">
+            <div class="min-w-0 flex-1">
+              <span class="font-bold text-slate-800">${it.codigo ? `<span class="text-slate-400 font-mono mr-1">${it.codigo}</span>` : ''}${it.nome}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${emFalta ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-800'}">
+                ${Number(it.saldo).toLocaleString('pt-BR')} ${it.unidade}
+              </span>
+              <button onclick="removerItemEstoque(${it.originalIdx})" class="text-slate-300 hover:text-rose-600 p-1 cursor-pointer" title="Remover item">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function processarArquivoEstoque(file) {
+      if (!file) return;
+      const nomeArq = file.name.toLowerCase();
+      if (nomeArq.endsWith('.xls') || nomeArq.endsWith('.xlsx') || nomeArq.endsWith('.csv')) {
+        await processarExcelEstoque(file);
+      } else {
+        await processarPDFEstoque(file);
+      }
+    }
+
+    async function processarExcelEstoque(file) {
+      const status = document.getElementById('statusLeituraEstoque');
+      const boxDiag = document.getElementById('boxDiagnosticoEstoque');
+      const txtDiag = document.getElementById('textoDiagnosticoEstoque');
+
+      status.classList.remove('hidden');
+      boxDiag.classList.add('hidden');
+      status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-amber-100 text-amber-900 mt-1";
+      status.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-indigo-600"></i> Lendo planilha de estoque "${file.name}"...`;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const linhas = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+        let idxHeader = -1;
+        let colsEst = { cod: -1, desc: -1, un: -1, saldo: -1 };
+
+        for (let i = 0; i < Math.min(linhas.length, 20); i++) {
+          const rowNorm = linhas[i].map(c => normalizar(c));
+          const cDesc = rowNorm.findIndex(c => (c.includes('descricao') || c.includes('produto') || c.includes('material') || c.includes('item')) && !c.includes('grupo') && !c.includes('subgrupo') && !c.includes('linha'));
+          const cSaldo = rowNorm.findIndex(c => c.includes('saldo') || c.includes('estoque') || c === 'qtde' || c.includes('quantidade') || c.includes('disponivel') || c.includes('fisico'));
+
+          if (cDesc !== -1 && cSaldo !== -1) {
+            idxHeader = i;
+            colsEst.desc = cDesc;
+            colsEst.saldo = cSaldo;
+            colsEst.cod = rowNorm.findIndex(c => c.includes('codigo') && (c.includes('prod') || c.includes('item') || c === 'codigo'));
+            colsEst.un = rowNorm.findIndex(c => c.includes('unidade') || c === 'un' || c === 'und' || c.includes('abrev'));
+            break;
+          }
+        }
+
+        const novosItens = [];
+        const chavesLidas = new Set();
+        const inicio = idxHeader >= 0 ? idxHeader + 1 : 0;
+
+        for (let r = inicio; r < linhas.length; r++) {
+          const row = linhas[r];
+          if (!row || row.length < 2) continue;
+
+          let cod = '';
+          let nomeProd = '';
+          let unidade = 'UN';
+          let saldo = null;
+
+          if (idxHeader >= 0) {
+            nomeProd = String(row[colsEst.desc] || '').trim();
+            if (!nomeProd || /^(total|subtotal|descricao|descrição|produto)/i.test(nomeProd)) continue;
+            if (colsEst.cod !== -1) cod = String(row[colsEst.cod] || '').trim();
+            if (colsEst.un !== -1 && row[colsEst.un]) unidade = String(row[colsEst.un]).trim().toUpperCase();
+            const rawSaldo = row[colsEst.saldo];
+            if (rawSaldo !== '' && rawSaldo !== null && rawSaldo !== undefined) {
+              saldo = parseNumeroFlex(rawSaldo);
+            }
+          } else {
+            const strRow = row.map(c => (c === null || c === undefined) ? '' : String(c).trim());
+            const naoVazias = strRow.filter(c => c !== '');
+            if (naoVazias.length < 2) continue;
+
+            const linhaStr = naoVazias.join(' ');
+            if (/^(p[aá]gina|relat[oó]rio|data|hora|empresa|filial|dep[oó]sito|c[oó]digo|descri[çc][aã]o|produto|saldo|estoque|total|subtotal|terra\s+fertil)/i.test(linhaStr)) continue;
+
+            for (let c = 0; c < strRow.length; c++) {
+              const cel = strRow[c];
+              if (!cel) continue;
+              if (!cod && /^\d{1,8}$/.test(cel)) {
+                cod = cel;
+              } else if (!nomeProd && cel.length >= 3 && !/^(UN|LT|L|SC|S|TON|TO|KG|K|PC|P|MT|M|RL|GL|ENV|PR|PAR|CJ|BD|CX|FR)$/i.test(cel) && typeof row[c] !== 'number') {
+                nomeProd = cel;
+              } else if (/^(UN|LT|L|SC|S|TON|TO|KG|K|PC|P|MT|M|RL|GL|ENV|PR|PAR|CJ|BD|CX|FR)$/i.test(cel)) {
+                unidade = cel.toUpperCase();
+              } else if (nomeProd && (typeof row[c] === 'number' || /^-?\d{1,3}(?:\.\d{3})*(?:,\d+)?$/.test(cel))) {
+                saldo = parseNumeroFlex(row[c]);
+                break;
+              }
+            }
+          }
+
+          if (nomeProd && nomeProd.length >= 2 && saldo !== null) {
+            const chave = normalizar(nomeProd).trim();
+            if (chave && !chavesLidas.has(chave)) {
+              chavesLidas.add(chave);
+              novosItens.push({
+                codigo: cod,
+                nome: nomeProd.toUpperCase(),
+                chave,
+                tokens: extrairTokens(nomeProd),
+                saldo,
+                unidade
+              });
+            }
+          }
+        }
+
+        if (novosItens.length === 0) {
+          status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-rose-100 text-rose-800 mt-1";
+          status.textContent = "Não foram identificados produtos na planilha de estoque. Veja a estrutura abaixo:";
+          boxDiag.classList.remove('hidden');
+          txtDiag.textContent = linhas.slice(0, 12)
+            .map((r, i) => `L${i + 1}: ${r.map((cell, ci) => cell !== '' ? `[C${ci}:${cell}]` : '').filter(Boolean).join(' ')}`)
+            .join('\n');
+          return;
+        }
+
+        estoqueAtual = {
+          dataAtualizacao: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          itens: novosItens
+        };
+        await salvarEstoque();
+        atualizarContadoresTopo();
+        renderizarTabelaEstoqueModal();
+        aplicarFiltros();
+
+        status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 mt-1";
+        status.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Sucesso! ${novosItens.length} produtos importados para o estoque.`;
+      } catch (err) {
+        status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-rose-100 text-rose-800 mt-1";
+        status.textContent = "Erro ao ler planilha: " + err.message;
+      }
+    }
+
+    async function processarPDFEstoque(file) {
+      if (!file) return;
+      const status = document.getElementById('statusLeituraEstoque');
+      status.classList.remove('hidden');
+      status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-amber-100 text-amber-900 mt-1";
+      status.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-indigo-600"></i> Lendo relatório de estoque "${file.name}"...`;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const novosItens = [];
+        const chavesLidas = new Set();
+
+        const regexLinhaEstoque = /^(?:(\d{1,8})\s+)?([A-ZÀ-Ú0-9][A-ZÀ-Ú0-9\s.\-\/®+()]{2,65}?)\s+(?:(UN|LT|L|SC|S|TON|TO|KG|K|PC|P|MT|M|RL|GL|ENV|PR|PAR|CJ|BD|CX|FR)\s+)?(-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:[.,]\d+)?)\s*(UN|LT|L|SC|S|TON|TO|KG|K|PC|P|MT|M|RL|GL|ENV|PR|PAR|CJ|BD|CX|FR)?(?:\s|$)/i;
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const textContent = await page.getTextContent();
+
+          const linhasY = new Map();
+          textContent.items.forEach(item => {
+            const s = (item.str || '').trim();
+            if (!s) return;
+            const y = Math.round(item.transform[5] / 5) * 5;
+            if (!linhasY.has(y)) linhasY.set(y, []);
+            linhasY.get(y).push({ x: item.transform[4], str: s });
+          });
+
+          const ys = Array.from(linhasY.keys()).sort((a, b) => b - a);
+          ys.forEach(y => {
+            const linha = linhasY.get(y).sort((a, b) => a.x - b.x).map(it => it.str).join(' ').replace(/\s+/g, ' ').trim();
+            if (linha.length < 5) return;
+            if (/^(página|pagina|relatório|relatorio|data|hora|empresa|filial|depósito|deposito|código|codigo|descrição|descricao|produto|saldo|estoque|total|subtotal|terra fertil)/i.test(linha)) return;
+
+            const m = linha.match(regexLinhaEstoque);
+            if (m) {
+              const cod = (m[1] || '').trim();
+              let nomeProd = m[2].replace(/\s+\d{1,3}(?:\.\d{3})*,\d{2}.*$/, '').trim();
+              if (nomeProd.length < 3 || /^\d+$/.test(nomeProd)) return;
+
+              const unidade = (m[5] || m[3] || 'UN').toUpperCase();
+              const saldo = parseNumeroFlex(m[4]);
+              const chave = normalizar(nomeProd).trim();
+
+              if (chave && !chavesLidas.has(chave)) {
+                chavesLidas.add(chave);
+                novosItens.push({
+                  codigo: cod,
+                  nome: nomeProd.toUpperCase(),
+                  chave,
+                  tokens: extrairTokens(nomeProd),
+                  saldo,
+                  unidade
+                });
+              }
+            }
+          });
+        }
+
+        if (novosItens.length === 0) {
+          status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-rose-100 text-rose-800 mt-1";
+          status.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Não foi possível identificar colunas de saldo neste PDF.`;
+          return;
+        }
+
+        estoqueAtual = {
+          dataAtualizacao: new Date().toLocaleDateString('pt-BR') + ' ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          itens: novosItens
+        };
+        await salvarEstoque();
+        atualizarContadoresTopo();
+        renderizarTabelaEstoqueModal();
+        aplicarFiltros();
+
+        status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-emerald-100 text-emerald-800 mt-1";
+        status.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Sucesso! ${novosItens.length} produtos importados do PDF.`;
+      } catch (err) {
+        status.className = "text-xs font-semibold py-1.5 px-3 rounded-lg inline-flex items-center gap-2 bg-rose-100 text-rose-800 mt-1";
+        status.textContent = "Erro ao ler PDF: " + err.message;
+      }
+    }
+
+    function alternarFiltroSoEstoque() {
+      if (!estoqueAtual.itens || estoqueAtual.itens.length === 0) {
+        abrirModalEstoque();
+        return;
+      }
+      filtroSoEstoqueAtivo = !filtroSoEstoqueAtivo;
+      const btn = document.getElementById('btnFiltroSoEstoque');
+      if (btn) {
+        btn.className = filtroSoEstoqueAtivo
+          ? "px-2.5 py-1.5 rounded-lg border border-indigo-700 bg-indigo-700 text-white font-bold text-xs flex items-center gap-1.5 transition cursor-pointer shadow-xs"
+          : "px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-100 hover:bg-indigo-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 transition cursor-pointer";
+      }
+      aplicarFiltros();
+    }
+
+    // =========================================================================
+    // CONSOLIDAÇÃO (VENDAS + CARTEIRA ANTERIOR + CARTEIRA ATUAL)
+    // =========================================================================
+    function atualizarContadoresTopo() {
+      const clientesAnt = new Set(baseVendas.anterior.map(r => normalizarCodigoCliente(r.codigo) || normalizarNomeCliente(r.nome))).size;
+      const clientesAtu = new Set(baseVendas.atual.map(r => normalizarCodigoCliente(r.codigo) || normalizarNomeCliente(r.nome))).size;
+      const qtdCarteiraOf = carteiraOficial.clientes ? carteiraOficial.clientes.length : 0;
+      const qtdCarteiraAnt = carteiraMesPassado.clientes ? carteiraMesPassado.clientes.length : 0;
+      const itensComSaldo = estoqueAtual.itens.filter(i => Number(i.saldo) > 0).length;
+
+      document.getElementById('badgeQtdAnterior').textContent = clientesAnt;
+      document.getElementById('badgeQtdAtual').textContent = clientesAtu;
+      document.getElementById('badgeQtdCarteiraAnterior').textContent = qtdCarteiraAnt;
+      document.getElementById('badgeQtdCarteiraOficial').textContent = qtdCarteiraOf;
+      document.getElementById('badgeQtdEstoque').textContent = itensComSaldo;
+      document.getElementById('badgeQtdCampanha').textContent = selecionadosCampanha.size;
+
+      const carteiraTotal = consolidarCarteiraClientes();
+      const totalSairam = carteiraTotal.filter(c => c.movimentacao === 'SAIU').length;
+      const totalSairamCarteiraAnterior = carteiraTotal.filter(c => c.saiuDesdeMesPassado).length;
+      const totalEntraram = carteiraTotal.filter(c => c.movimentacao === 'ENTROU').length;
+
+      const bSairam = document.getElementById('badgeBtnSairam');
+      const bSairamCarteiraAnterior = document.getElementById('badgeBtnSairamCarteiraAnterior');
+      const bEntraram = document.getElementById('badgeBtnEntraram');
+      if (bSairam) bSairam.textContent = totalSairam;
+      if (bSairamCarteiraAnterior) bSairamCarteiraAnterior.textContent = totalSairamCarteiraAnterior;
+      if (bEntraram) bEntraram.textContent = totalEntraram;
+
+      const badgeEstTabela = document.getElementById('badgeStatusEstoqueTabela');
+      if (badgeEstTabela) {
+        if (estoqueAtual.itens.length > 0) {
+          badgeEstTabela.className = "text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full font-bold cursor-pointer transition";
+          badgeEstTabela.innerHTML = `<i class="fa-solid fa-boxes-stacked text-emerald-600"></i> Estoque: ${itensComSaldo} itens disponíveis`;
+        } else {
+          badgeEstTabela.className = "text-[11px] bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-full font-semibold cursor-pointer transition";
+          badgeEstTabela.innerHTML = `<i class="fa-solid fa-boxes-stacked text-indigo-600"></i> Estoque: Não carregado`;
+        }
+      }
+
+      const badgeCartAntTabela = document.getElementById('badgeStatusCarteiraAnteriorTabela');
+      if (badgeCartAntTabela) {
+        if (qtdCarteiraAnt > 0) {
+          badgeCartAntTabela.className = "text-[11px] bg-violet-50 hover:bg-violet-100 text-violet-900 border border-violet-300 px-2.5 py-1 rounded-full font-bold cursor-pointer transition";
+          badgeCartAntTabela.innerHTML = `<i class="fa-solid fa-clock-rotate-left text-violet-600"></i> Carteira Anterior: ${qtdCarteiraAnt} cli.`;
+        } else {
+          badgeCartAntTabela.className = "text-[11px] bg-violet-50 hover:bg-violet-100 text-violet-800 border border-violet-200 px-2.5 py-1 rounded-full font-semibold cursor-pointer transition";
+          badgeCartAntTabela.innerHTML = `<i class="fa-solid fa-clock-rotate-left text-violet-600"></i> Carteira Anterior: Não carregada`;
+        }
+      }
+
+      const badgeCartTabela = document.getElementById('badgeStatusCarteiraTabela');
+      if (badgeCartTabela) {
+        if (qtdCarteiraOf > 0) {
+          badgeCartTabela.className = "text-[11px] bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-300 px-2.5 py-1 rounded-full font-bold cursor-pointer transition";
+          badgeCartTabela.innerHTML = `<i class="fa-solid fa-address-book text-purple-600"></i> Carteira Atual: ${qtdCarteiraOf} cli.`;
+        } else {
+          badgeCartTabela.className = "text-[11px] bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 px-2.5 py-1 rounded-full font-semibold cursor-pointer transition";
+          badgeCartTabela.innerHTML = `<i class="fa-solid fa-address-book text-purple-600"></i> Carteira Atual: Não carregada`;
+        }
+      }
+    }
+
+    function popularDropdownMunicipios() {
+      const sel = document.getElementById('filtroMunicipio');
+      if (!sel) return;
+      const atual = sel.value;
+      const setMun = new Set();
+      [...baseVendas.anterior, ...baseVendas.atual, ...(carteiraOficial.clientes || []), ...(carteiraMesPassado.clientes || [])].forEach(r => {
+        if (r.municipio && r.municipio !== 'Região') setMun.add(r.municipio);
+      });
+      const lista = Array.from(setMun).sort();
+      sel.innerHTML = '<option value="">📍 Todas Regiões</option>';
+      lista.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        sel.appendChild(opt);
+      });
+      if (atual) sel.value = atual;
+    }
+
+    function selecionarCategoria(cat) {
+      categoriaAtiva = cat;
+      document.querySelectorAll('.chip-cat').forEach(b => {
+        b.classList.remove('bg-emerald-800', 'text-white', 'border-emerald-900');
+        b.classList.add('bg-slate-50', 'text-slate-700', 'border-slate-200');
+      });
+      const ativo = document.getElementById(cat ? `chipCat_${cat}` : 'chipCat_todas');
+      if (ativo) {
+        ativo.classList.remove('bg-slate-50', 'text-slate-700', 'border-slate-200');
+        ativo.classList.add('bg-emerald-800', 'text-white', 'border-emerald-900');
+      }
+      aplicarFiltros();
+    }
+
+    function consolidarCarteiraClientes() {
+      const mapa = new Map();
+      const ocultarCF = document.getElementById('chkOcultarConsumidorFinal')?.checked;
+      const indiceCarteira = criarIndiceCarteiraOficial();
+      const indiceCarteiraAnt = criarIndiceCarteiraMesPassado();
+
+      const processarRegistro = (r, origem) => {
+        if (ocultarCF && /consumidor\s+final/i.test(r.nome)) return;
+        const codLimpo = normalizarCodigoCliente(r.codigo);
+        const chave = codLimpo || normalizarNomeCliente(r.nome);
+        if (!mapa.has(chave)) {
+          mapa.set(chave, {
+            chave,
+            codigo: codLimpo,
+            nome: r.nome,
+            cpf: normalizarDocumentoCliente(r.cpf),
+            propriedade: r.propriedade || (codLimpo ? `Cód. Parceiro: ${codLimpo}` : 'Produtor Rural'),
+            municipio: r.municipio || 'Região',
+            totalAnterior: 0,
+            totalAtual: 0,
+            itensAnterior: [],
+            itensAtual: [],
+            notasSet: new Set()
+          });
+        }
+        const cli = mapa.get(chave);
+        if (!cli.cpf && r.cpf) cli.cpf = normalizarDocumentoCliente(r.cpf);
+        if (r.propriedade && r.propriedade !== 'Propriedade não informada') cli.propriedade = r.propriedade;
+        if (r.municipio && r.municipio !== 'Região') cli.municipio = r.municipio;
+        if (r.nota) cli.notasSet.add(origem + '_' + r.nota);
+
+        if (origem === 'anterior') {
+          cli.totalAnterior += r.total;
+          cli.itensAnterior.push(r);
+        } else {
+          cli.totalAtual += r.total;
+          cli.itensAtual.push(r);
+        }
+      };
+
+      baseVendas.anterior.forEach(r => processarRegistro(r, 'anterior'));
+      baseVendas.atual.forEach(r => processarRegistro(r, 'atual'));
+
+      const mesclarListaOficial = (lista, rotulo) => {
+        if (!Array.isArray(lista)) return;
+        lista.forEach(c => {
+          if (ocultarCF && /consumidor\s+final/i.test(c.nome)) return;
+          const codLimpo = normalizarCodigoCliente(c.codigo);
+          const chave = codLimpo || normalizarNomeCliente(c.nome);
+
+          let existente = mapa.get(chave);
+          if (!existente) {
+            const nomeNorm = normalizarNomeCliente(c.nome);
+            for (const item of mapa.values()) {
+              if (normalizarNomeCliente(item.nome) === nomeNorm) {
+                existente = item;
+                break;
+              }
+            }
+          }
+
+          if (!existente) {
+            mapa.set(chave, {
+              chave,
+              codigo: codLimpo,
+              nome: c.nome,
+              cpf: normalizarDocumentoCliente(c.cpf),
+              propriedade: codLimpo ? `Cód. Parceiro: ${codLimpo}` : rotulo,
+              municipio: c.municipio || 'Região',
+              totalAnterior: 0,
+              totalAtual: 0,
+              itensAnterior: [],
+              itensAtual: [],
+              notasSet: new Set()
+            });
+          } else {
+            if (!existente.codigo && codLimpo) existente.codigo = codLimpo;
+            if (!existente.cpf && c.cpf) existente.cpf = normalizarDocumentoCliente(c.cpf);
+          }
+        });
+      };
+
+      mesclarListaOficial(carteiraMesPassado?.clientes, 'Na Carteira Anterior');
+      mesclarListaOficial(carteiraOficial?.clientes, 'Na Carteira Atual');
+
+      return Array.from(mapa.values()).map(cli => {
+        const naListaOficial = clienteEstaNaCarteiraOficial(cli, indiceCarteira);
+        const naListaMesPassado = clienteEstaNaCarteiraOficial(cli, indiceCarteiraAnt);
+
+        let movimentacao = 'SEM_LISTA';
+        if (indiceCarteira.importada) {
+          if (naListaOficial) {
+            if (cli.totalAnterior === 0 && !naListaMesPassado) movimentacao = 'ENTROU';
+            else movimentacao = 'MANTIDO';
+          } else {
+            if (cli.totalAtual > 0) {
+              movimentacao = 'MANTIDO';
+            } else {
+              movimentacao = 'SAIU';
+            }
+          }
+        } else {
+          if (cli.totalAnterior === 0 && cli.totalAtual > 0) movimentacao = 'ENTROU';
+        }
+
+        // Estava na Carteira Anterior e NÃO está na Carteira Atual
+        const saiuDesdeMesPassado = Boolean(indiceCarteiraAnt.importada && indiceCarteira.importada && naListaMesPassado && !naListaOficial);
+
+        return {
+          ...cli,
+          naCarteiraOficial: naListaOficial || (cli.totalAtual > 0),
+          naCarteiraMesPassado: Boolean(naListaMesPassado),
+          saiuDesdeMesPassado,
+          movimentacao
+        };
+      });
+    }
+
+    function aplicarFiltros() {
+      const q = normalizar(document.getElementById('searchInput')?.value.trim() || '');
+      const mesFiltro = document.getElementById('filtroMes')?.value || '';
+      const statusFiltro = document.getElementById('filtroStatus')?.value || '';
+      const munFiltro = document.getElementById('filtroMunicipio')?.value || '';
+      const ordenacao = document.getElementById('ordenacaoTabela')?.value || 'valor_ant_desc';
+
+      const btnClear = document.getElementById('clearSearch');
+      if (btnClear) btnClear.classList.toggle('hidden', q.length === 0);
+
+      const carteira = consolidarCarteiraClientes();
+
+      const bSairam = document.getElementById('badgeBtnSairam');
+      const bSairamCarteiraAnterior = document.getElementById('badgeBtnSairamCarteiraAnterior');
+      const bEntraram = document.getElementById('badgeBtnEntraram');
+      if (bSairam) bSairam.textContent = carteira.filter(c => c.movimentacao === 'SAIU').length;
+      if (bSairamCarteiraAnterior) bSairamCarteiraAnterior.textContent = carteira.filter(c => c.saiuDesdeMesPassado).length;
+      if (bEntraram) bEntraram.textContent = carteira.filter(c => c.movimentacao === 'ENTROU').length;
+
+      const ordenadosFaturamento = [...carteira].sort((a, b) => b.totalAnterior - a.totalAnterior);
+      const limiteCurvaA = ordenadosFaturamento.length > 5 ? ordenadosFaturamento[Math.floor(ordenadosFaturamento.length * 0.2)].totalAnterior : 3000;
+
+      const filtrados = carteira.map(cli => {
+        const itensAntPeriodo = cli.itensAnterior.filter(it => {
+          const okMes = !mesFiltro || it.mes === mesFiltro;
+          const okCat = !categoriaAtiva || it.categoria === categoriaAtiva;
+          return okMes && okCat;
+        });
+        const valorAntPeriodo = itensAntPeriodo.reduce((acc, it) => acc + it.total, 0);
+
+        const itensAtuPeriodo = cli.itensAtual.filter(it => {
+          const okMes = !mesFiltro || it.mes === mesFiltro;
+          const okCat = !categoriaAtiva || it.categoria === categoriaAtiva;
+          return okMes && okCat;
+        });
+        const valorAtuPeriodo = itensAtuPeriodo.reduce((acc, it) => acc + it.total, 0);
+
+        const baseAntComp = mesFiltro ? valorAntPeriodo : cli.totalAnterior;
+        const baseAtuComp = mesFiltro ? valorAtuPeriodo : cli.totalAtual;
+        const variacaoPct = calcularVariacaoPercentual(baseAntComp, baseAtuComp);
+
+        const mapaProds = new Map();
+        (itensAntPeriodo.length > 0 ? itensAntPeriodo : (cli.itensAnterior.length > 0 ? cli.itensAnterior : cli.itensAtual)).forEach(it => {
+          const cur = mapaProds.get(it.produto) || { produto: it.produto, codProd: it.codProd, qtd: 0, total: 0, unidade: it.unidade };
+          cur.qtd += it.qtd;
+          cur.total += it.total;
+          mapaProds.set(it.produto, cur);
+        });
+
+        const topProdutosCliente = Array.from(mapaProds.values())
+          .sort((a, b) => b.total - a.total)
+          .map(p => ({
+            ...p,
+            estoqueInfo: verificarProdutoNoEstoque(p.produto, p.codProd)
+          }));
+
+        const temAlgumProdutoEmEstoque = topProdutosCliente.some(p => p.estoqueInfo.disponivel);
+
+        let status = 'ATIVO';
+        if (cli.totalAnterior === 0 && cli.totalAtual === 0) status = 'SEM_COMPRA';
+        else if (cli.totalAnterior === 0 && cli.totalAtual > 0) status = 'NOVO';
+        else if (valorAntPeriodo > 0 && valorAtuPeriodo === 0) status = 'OPORTUNIDADE';
+        else if (valorAntPeriodo > 0 && valorAtuPeriodo > 0) status = 'RECOMPROU';
+        else if (cli.totalAnterior > 0 && cli.totalAtual === 0) status = 'OPORTUNIDADE';
+
+        return {
+          ...cli,
+          valorAntPeriodo,
+          valorAtuPeriodo,
+          variacaoPct,
+          topProdutosCliente,
+          temAlgumProdutoEmEstoque,
+          status,
+          ehCurvaA: cli.totalAnterior >= limiteCurvaA && cli.totalAnterior > 0
+        };
+      }).filter(cli => {
+        if (munFiltro && cli.municipio !== munFiltro) return false;
+        if ((mesFiltro || categoriaAtiva) && cli.valorAntPeriodo === 0 && cli.valorAtuPeriodo === 0) return false;
+        if (filtroSoEstoqueAtivo && !cli.temAlgumProdutoEmEstoque) return false;
+
+        if (statusFiltro === 'OPORTUNIDADE' && cli.status !== 'OPORTUNIDADE') return false;
+        if (statusFiltro === 'RECOMPROU' && cli.status !== 'RECOMPROU') return false;
+        if (statusFiltro === 'CURVA_A' && !cli.ehCurvaA) return false;
+        if (statusFiltro === 'SAIU_CARTEIRA' && cli.movimentacao !== 'SAIU') return false;
+        if (statusFiltro === 'SAIU_CARTEIRA_ANTERIOR' && !cli.saiuDesdeMesPassado) return false;
+        if (statusFiltro === 'ENTROU_CARTEIRA' && cli.movimentacao !== 'ENTROU') return false;
+        if (statusFiltro === 'NA_CARTEIRA' && !cli.naCarteiraOficial) return false;
+        if (statusFiltro === 'INATIVO_CARTEIRA' && !(cli.naCarteiraOficial && cli.totalAnterior === 0 && cli.totalAtual === 0)) return false;
+
+        if (q) {
+          const matchNome = normalizar(cli.nome).includes(q) || normalizar(cli.propriedade).includes(q) || normalizar(cli.codigo).includes(q) || normalizar(cli.cpf).includes(q);
+          const matchProd = cli.topProdutosCliente.some(p => normalizar(p.produto).includes(q));
+          if (!matchNome && !matchProd) return false;
+        }
+
+        return true;
+      });
+
+      filtrados.sort((a, b) => {
+        if (ordenacao === 'valor_periodo_desc') return b.valorAntPeriodo - a.valorAntPeriodo;
+        if (ordenacao === 'valor_atual_desc') return b.totalAtual - a.totalAtual;
+        if (ordenacao === 'crescimento_desc') {
+          const va = a.variacaoPct !== null ? a.variacaoPct : -999999;
+          const vb = b.variacaoPct !== null ? b.variacaoPct : -999999;
+          return vb - va;
+        }
+        if (ordenacao === 'queda_desc') {
+          const va = a.variacaoPct !== null ? a.variacaoPct : 999999;
+          const vb = b.variacaoPct !== null ? b.variacaoPct : 999999;
+          return va - vb;
+        }
+        if (ordenacao === 'qtd_notas_desc') return b.notasSet.size - a.notasSet.size;
+        if (ordenacao === 'nome_asc') return a.nome.localeCompare(b.nome);
+        return (b.totalAnterior - a.totalAnterior) || (b.totalAtual - a.totalAtual);
+      });
+
+      ultimaListaFiltrada = filtrados;
+      renderizarTabela(filtrados, mesFiltro);
+      atualizarKPIs(filtrados);
+      atualizarRadarUrgente(filtrados);
+      atualizarTopProdutosPeriodo(mesFiltro);
+      atualizarGraficos();
+    }
+
+    function renderizarTabela(lista, mesFiltro) {
+      const tbody = document.getElementById('tabelaCorpo');
+      const semRes = document.getElementById('semResultados');
+      const badge = document.getElementById('badgeContagemTabela');
+
+      tbody.innerHTML = '';
+      badge.textContent = `${lista.length} cliente(s)`;
+
+      if (lista.length === 0) {
+        semRes.classList.remove('hidden');
+        return;
+      }
+      semRes.classList.add('hidden');
+
+      lista.slice(0, 250).forEach(cli => {
+        const marcado = selecionadosCampanha.has(cli.chave);
+
+        const badgesProdutosHTML = cli.topProdutosCliente.slice(0, 3).map(p => {
+          if (!p.estoqueInfo.importado) {
+            return `<span class="inline-block bg-slate-100 text-slate-800 border border-slate-200 px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1 mb-1">${p.produto}</span>`;
+          }
+          if (p.estoqueInfo.disponivel) {
+            return `<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-900 border border-emerald-300 px-1.5 py-0.5 rounded text-[10px] font-bold mr-1 mb-1" title="Disponível em Estoque: ${p.estoqueInfo.saldo} ${p.estoqueInfo.unidade}">
+              <i class="fa-solid fa-circle-check text-emerald-600 text-[9px]"></i> ${p.produto} <span class="text-[9px] text-emerald-700">(${p.estoqueInfo.saldo})</span>
+            </span>`;
+          }
+          return `<span class="inline-flex items-center gap-1 bg-rose-50/70 text-rose-800 border border-rose-200 px-1.5 py-0.5 rounded text-[10px] font-medium mr-1 mb-1" title="Sem saldo no estoque atual">
+            <i class="fa-solid fa-circle-xmark text-rose-500 text-[9px]"></i> ${p.produto}
+          </span>`;
+        }).join('');
+
+        let badgeStatus = '';
+        if (cli.status === 'OPORTUNIDADE') {
+          badgeStatus = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-900 border border-amber-300 whitespace-nowrap"><i class="fa-solid fa-fire text-amber-600"></i> Ofertar Agora</span>`;
+        } else if (cli.status === 'RECOMPROU') {
+          badgeStatus = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap"><i class="fa-solid fa-check"></i> Recomprou</span>`;
+        } else if (cli.status === 'NOVO') {
+          badgeStatus = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-300 whitespace-nowrap"><i class="fa-solid fa-star"></i> Compra Nova</span>`;
+        } else {
+          badgeStatus = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap">Sem Compra</span>`;
+        }
+
+        let badgeCarteira = '';
+        if (cli.saiuDesdeMesPassado) {
+          badgeCarteira = `<div class="mt-1"><span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9.5px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300 whitespace-nowrap" title="Estava na Carteira Anterior mas saiu da Carteira Atual"><i class="fa-solid fa-user-minus"></i> Saiu da Anterior</span></div>`;
+        } else if (cli.movimentacao === 'SAIU') {
+          badgeCarteira = `<div class="mt-1"><span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9.5px] font-extrabold bg-rose-100 text-rose-800 border border-rose-300 whitespace-nowrap" title="Estava no histórico mas NÃO consta na sua lista atual de clientes"><i class="fa-solid fa-arrow-right-from-bracket"></i> Saiu da Carteira</span></div>`;
+        } else if (cli.movimentacao === 'ENTROU') {
+          badgeCarteira = `<div class="mt-1"><span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9.5px] font-extrabold bg-purple-100 text-purple-900 border border-purple-300 whitespace-nowrap" title="Novo cliente incorporado à carteira atual"><i class="fa-solid fa-user-plus"></i> Entrou na Carteira</span></div>`;
+        } else if (cli.movimentacao === 'MANTIDO') {
+          badgeCarteira = `<div class="mt-1"><span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 whitespace-nowrap"><i class="fa-solid fa-id-card-clip text-purple-600"></i> Na Carteira</span></div>`;
+        }
+
+        const valorAntExibido = mesFiltro ? cli.valorAntPeriodo : cli.totalAnterior;
+        const valorAtuExibido = mesFiltro ? cli.valorAtuPeriodo : cli.totalAtual;
+        const badgeVariacaoHTML = formatarBadgeVariacao(valorAntExibido, valorAtuExibido);
+
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50 transition border-b border-slate-100 cursor-pointer";
+        tr.onclick = (e) => {
+          if (!e.target.closest('button') && !e.target.closest('input')) abrirDetalhesCliente(cli.chave);
+        };
+
+        tr.innerHTML = `
+          <td data-label="Selecionar" class="py-2.5 px-1.5 text-center align-top">
+            <input type="checkbox" ${marcado ? 'checked' : ''} onchange="alternarClienteCampanha('${cli.chave}', event)" class="w-4 h-4 text-emerald-600 rounded border-slate-300 cursor-pointer">
+          </td>
+          <td data-label="Cliente" class="py-2.5 px-2.5 align-top">
+            <div class="flex items-start gap-1.5">
+              ${cli.ehCurvaA ? '<span class="px-1.5 py-0.2 bg-amber-400 text-slate-950 font-black text-[9px] rounded mt-0.5 flex-shrink-0" title="Cliente Curva A">VIP</span>' : ''}
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 text-xs leading-tight break-words">${cli.nome}</div>
+                <div class="text-[10.5px] text-slate-500 mt-0.5 truncate"><i class="fa-solid fa-id-badge text-[9px] text-emerald-600"></i> ${cli.propriedade}</div>
+              </div>
+            </div>
+          </td>
+          <td data-label="Região" class="py-2.5 px-2 align-top text-[11px] font-medium text-slate-600 break-words">${cli.municipio}</td>
+          <td data-label="Ano Anterior" class="py-2.5 px-2 align-top sm:text-right">
+            <div class="font-extrabold text-slate-800 text-xs">${formatarMoeda(valorAntExibido)}</div>
+            ${mesFiltro ? `<div class="text-[10px] text-slate-400">Ano: ${formatarMoeda(cli.totalAnterior)}</div>` : `<div class="text-[10px] text-slate-400">${cli.notasSet.size} compra(s)</div>`}
+          </td>
+          <td data-label="Ano Atual" class="py-2.5 px-2 align-top sm:text-right">
+            <div class="font-bold ${valorAtuExibido > 0 ? 'text-sky-700' : 'text-slate-400'} text-xs">${formatarMoeda(valorAtuExibido)}</div>
+            ${badgeVariacaoHTML}
+            ${mesFiltro && cli.totalAtual > 0 ? `<div class="text-[10px] text-slate-400 mt-0.5">Ano: ${formatarMoeda(cli.totalAtual)}</div>` : ''}
+          </td>
+          <td data-label="Produtos Históricos" class="py-2.5 px-2.5 align-top">
+            <div class="flex flex-wrap">${badgesProdutosHTML || '<span class="text-slate-400 text-[11px]">Sem compras registradas</span>'}</div>
+          </td>
+          <td data-label="Status & Carteira" class="py-2.5 px-2 align-top text-center">${badgeStatus}${badgeCarteira}</td>
+          <td data-label="Ações" class="py-2.5 px-1.5 align-top text-center whitespace-nowrap">
+            <div class="flex items-center justify-end sm:justify-center gap-1">
+              <button onclick="event.stopPropagation(); enviarZapCliente('${cli.chave}')" class="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded transition cursor-pointer" title="Enviar Oferta no WhatsApp">
+                <i class="fa-brands fa-whatsapp text-base"></i>
+              </button>
+              <button onclick="event.stopPropagation(); abrirDetalhesCliente('${cli.chave}')" class="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded transition cursor-pointer" title="Ver Histórico Completo">
+                <i class="fa-solid fa-eye text-sm"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function atualizarKPIs(filtrados) {
+      const mesFiltro = document.getElementById('filtroMes')?.value || '';
+      const oportunidades = filtrados.filter(c => c.status === 'OPORTUNIDADE').length;
+      const somaAnt = filtrados.reduce((acc, c) => acc + (mesFiltro ? c.valorAntPeriodo : c.totalAnterior), 0);
+      const somaAtu = filtrados.reduce((acc, c) => acc + (mesFiltro ? c.valorAtuPeriodo : c.totalAtual), 0);
+
+      const qtdEntrou = filtrados.filter(c => c.movimentacao === 'ENTROU').length;
+      const qtdSaiu = filtrados.filter(c => c.movimentacao === 'SAIU').length;
+
+      document.getElementById('kpi-clientes').textContent = filtrados.length;
+      if (carteiraOficial.clientes && carteiraOficial.clientes.length > 0) {
+        document.getElementById('kpi-clientes-sub').textContent = `+${qtdEntrou} novos • -${qtdSaiu} saíram da carteira`;
+      } else {
+        document.getElementById('kpi-clientes-sub').textContent = `${filtrados.filter(c => c.ehCurvaA).length} clientes Curva A (VIP)`;
+      }
+
+      document.getElementById('kpi-oportunidades').textContent = oportunidades;
+      document.getElementById('kpi-oportunidades-sub').textContent = mesFiltro ? `Pendentes para o mês ${mesFiltro}` : 'Pendentes de recompra este ano';
+
+      document.getElementById('kpi-fat-anterior').textContent = formatarMoeda(somaAnt);
+      document.getElementById('kpi-fat-anterior-sub').textContent = mesFiltro ? `No mês ${mesFiltro} (Ano Anterior)` : 'Total acumulado ano anterior';
+
+      document.getElementById('kpi-fat-atual').textContent = formatarMoeda(somaAtu);
+      const varGlobal = calcularVariacaoPercentual(somaAnt, somaAtu);
+      const subFatAtual = document.getElementById('kpi-fat-atual-sub');
+      if (varGlobal !== null) {
+        const absG = Math.abs(varGlobal).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        if (varGlobal >= 0) {
+          subFatAtual.className = "text-[11px] font-bold text-emerald-700 mt-1";
+          subFatAtual.textContent = `↑ Cresceu ${absG}% vs. ano anterior`;
+        } else {
+          subFatAtual.className = "text-[11px] font-bold text-rose-600 mt-1";
+          subFatAtual.textContent = `↓ Caiu ${absG}% vs. ano anterior`;
+        }
+      } else {
+        subFatAtual.className = "text-[11px] text-slate-500 mt-1";
+        subFatAtual.textContent = 'Aguardando planilha ano anterior';
+      }
+    }
+
+    function atualizarRadarUrgente(filtrados) {
+      const container = document.getElementById('listaRadarUrgente');
+      if (!container) return;
+
+      // Exibe apenas oportunidades de clientes que permanecem ativos na Carteira Atual (exclui quem saiu da carteira)
+      const pendentes = filtrados
+        .filter(c => c.status === 'OPORTUNIDADE' && c.movimentacao !== 'SAIU' && !c.saiuDesdeMesPassado)
+        .sort((a, b) => (b.valorAntPeriodo || b.totalAnterior) - (a.valorAntPeriodo || a.totalAnterior))
+        .slice(0, 10);
+
+      if (pendentes.length === 0) {
+        container.innerHTML = '<div class="text-[11px] text-emerald-200 italic py-2">Nenhuma pendência crítica na carteira atual para este filtro.</div>';
+        return;
+      }
+
+      container.innerHTML = pendentes.map(cli => `
+        <div onclick="abrirDetalhesCliente('${cli.chave}')" class="bg-white/10 hover:bg-white/20 border border-white/15 p-2 rounded-xl cursor-pointer transition">
+          <div class="flex justify-between items-center gap-1">
+            <span class="font-bold text-white text-[11px] truncate">${cli.nome}</span>
+            <span class="text-amber-300 font-extrabold text-[10px] whitespace-nowrap">${formatarMoeda(cli.valorAntPeriodo || cli.totalAnterior)}</span>
+          </div>
+          <div class="text-[9.5px] text-emerald-200 truncate mt-0.5">
+            Ofertar: ${cli.topProdutosCliente.slice(0, 2).map(p => p.produto).join(', ')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function atualizarTopProdutosPeriodo(mesFiltro) {
+      const grid = document.getElementById('gridTopProdutos');
+      const badge = document.getElementById('badgeTopProdutos');
+      if (!grid) return;
+
+      const fonteDados = baseVendas.anterior.length > 0 ? baseVendas.anterior : baseVendas.atual;
+      const mapa = new Map();
+      fonteDados.forEach(r => {
+        if (mesFiltro && r.mes !== mesFiltro) return;
+        if (categoriaAtiva && r.categoria !== categoriaAtiva) return;
+        const cur = mapa.get(r.produto) || { produto: r.produto, codProd: r.codProd, qtd: 0, total: 0, clientes: new Set(), unidade: r.unidade };
+        cur.qtd += r.qtd;
+        cur.total += r.total;
+        cur.clientes.add(normalizarCodigoCliente(r.codigo) || normalizarNomeCliente(r.nome));
+        mapa.set(r.produto, cur);
+      });
+
+      const top = Array.from(mapa.values()).sort((a, b) => b.total - a.total).slice(0, 9);
+      badge.textContent = `${mapa.size} produto(s) vendidos`;
+
+      if (top.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs text-slate-400 py-4">Importe o relatório de vendas para ver os produtos mais demandados no período.</div>';
+        return;
+      }
+
+      grid.innerHTML = top.map((p, idx) => {
+        const est = verificarProdutoNoEstoque(p.produto, p.codProd);
+        let badgeEst = '';
+        if (est.importado) {
+          badgeEst = est.disponivel
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Estoque: ${est.saldo} ${est.unidade}</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">Sem Estoque</span>`;
+        } else {
+          badgeEst = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${p.clientes.size} cli.</span>`;
+        }
+
+        return `
+          <div onclick="document.getElementById('searchInput').value='${p.produto.replace(/'/g, '')}'; aplicarFiltros();" class="p-3 bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 rounded-xl cursor-pointer transition flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-bold text-slate-800 text-xs line-clamp-2">#${idx + 1} ${p.produto}</span>
+              ${badgeEst}
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-200/70 flex justify-between items-center text-[11px]">
+              <span class="text-slate-500">Vendido: <b>${p.qtd.toLocaleString('pt-BR')} ${p.unidade}</b></span>
+              <span class="font-extrabold text-emerald-800">${formatarMoeda(p.total)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function atualizarGraficos() {
+      const mesesNomes = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const dadosAnt = new Array(12).fill(0);
+      const dadosAtu = new Array(12).fill(0);
+
+      baseVendas.anterior.forEach(r => {
+        const idx = parseInt(r.mes, 10) - 1;
+        if (idx >= 0 && idx < 12) dadosAnt[idx] += r.total;
+      });
+      baseVendas.atual.forEach(r => {
+        const idx = parseInt(r.mes, 10) - 1;
+        if (idx >= 0 && idx < 12) dadosAtu[idx] += r.total;
+      });
+
+      const ctx1 = document.getElementById('chartSazonalidade').getContext('2d');
+      if (chartSazonalidadeInst) chartSazonalidadeInst.destroy();
+      chartSazonalidadeInst = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels: mesesNomes,
+          datasets: [
+            { label: 'Ano Anterior', data: dadosAnt, backgroundColor: '#059669', borderRadius: 4 },
+            { label: 'Ano Atual', data: dadosAtu, backgroundColor: '#0284c7', borderRadius: 4 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: { y: { ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 9 } } } }
+        }
+      });
+
+      const selBaseMix = document.getElementById('baseMixProdutos');
+      let modoMix = selBaseMix ? selBaseMix.value : 'atual';
+      if (modoMix === 'atual' && baseVendas.atual.length === 0 && baseVendas.anterior.length > 0) {
+        modoMix = 'anterior';
+        if (selBaseMix) selBaseMix.value = 'anterior';
+      }
+
+      const mesFiltro = document.getElementById('filtroMes')?.value || '';
+      const ocultarCF = document.getElementById('chkOcultarConsumidorFinal')?.checked;
+      const fonteMix = modoMix === 'atual' ? baseVendas.atual : baseVendas.anterior;
+
+      const categoriasMix = [
+        { key: 'DEFENSIVO', label: 'Defensivos', color: '#e11d48' },
+        { key: 'FERTILIZANTE', label: 'Fertilizantes', color: '#10b981' },
+        { key: 'IRRIGACAO', label: 'Irrigação', color: '#0284c7' },
+        { key: 'SEMENTE', label: 'Sementes', color: '#f59e0b' },
+        { key: 'MAQUINAS', label: 'Máquinas, EPIs & Outros', color: '#64748b' }
+      ];
+
+      const somasMix = { DEFENSIVO: 0, FERTILIZANTE: 0, IRRIGACAO: 0, SEMENTE: 0, MAQUINAS: 0 };
+      fonteMix.forEach(r => {
+        if (ocultarCF && /consumidor\s+final/i.test(r.nome)) return;
+        if (mesFiltro && r.mes !== mesFiltro) return;
+        const cat = somasMix.hasOwnProperty(r.categoria) ? r.categoria : 'MAQUINAS';
+        somasMix[cat] += r.total;
+      });
+
+      const totalGeralMix = Object.values(somasMix).reduce((a, b) => a + b, 0);
+      const itensOrdenadosMix = categoriasMix
+        .map(c => ({
+          ...c,
+          valor: somasMix[c.key] || 0,
+          pct: totalGeralMix > 0 ? ((somasMix[c.key] || 0) / totalGeralMix) * 100 : 0
+        }))
+        .sort((a, b) => b.valor - a.valor);
+
+      const subMix = document.getElementById('subtituloMixProdutos');
+      if (subMix) {
+        subMix.textContent = totalGeralMix > 0
+          ? `Total analisado: ${formatarMoeda(totalGeralMix)}${mesFiltro ? ' (Mês ' + mesFiltro + ')' : ''}`
+          : 'Aguardando dados de vendas';
+      }
+
+      const ctx2 = document.getElementById('chartMixProdutos').getContext('2d');
+      if (chartMixInst) chartMixInst.destroy();
+      chartMixInst = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: itensOrdenadosMix.map(i => i.label),
+          datasets: [{
+            data: itensOrdenadosMix.map(i => i.valor),
+            backgroundColor: itensOrdenadosMix.map(i => i.color),
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed || 0;
+                  const pct = totalGeralMix > 0 ? ((val / totalGeralMix) * 100).toFixed(1).replace('.', ',') : '0,0';
+                  return ` ${ctx.label}: ${formatarMoeda(val)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      const detalheDiv = document.getElementById('detalheMixProdutos');
+      if (detalheDiv) {
+        if (totalGeralMix === 0) {
+          detalheDiv.innerHTML = '<div class="text-center text-[11px] text-slate-400 py-2">Sem faturamento no período para calcular o mix.</div>';
+        } else {
+          detalheDiv.innerHTML = itensOrdenadosMix.map(item => {
+            const pctFormat = item.pct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+            const isAtiva = categoriaAtiva === item.key;
+            return `
+              <div onclick="selecionarCategoria('${isAtiva ? '' : item.key}')" class="p-2 rounded-xl border ${isAtiva ? 'border-emerald-500 bg-emerald-50/70' : 'border-slate-100 bg-slate-50/70 hover:bg-slate-100/80'} cursor-pointer transition">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="font-bold text-slate-700 flex items-center gap-1.5 truncate">
+                    <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background-color: ${item.color}"></span>
+                    ${item.label}
+                  </span>
+                  <span class="font-extrabold text-slate-900 whitespace-nowrap">
+                    ${formatarMoeda(item.valor)}
+                    <span class="ml-1 px-1.5 py-0.2 rounded bg-white border border-slate-200 text-[10px] font-black text-slate-700">${pctFormat}%</span>
+                  </span>
+                </div>
+                <div class="w-full bg-slate-200/80 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                  <div class="h-1.5 rounded-full transition-all duration-300" style="width: ${Math.max(item.pct, item.valor > 0 ? 2 : 0)}%; background-color: ${item.color}"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function abrirDetalhesCliente(chave) {
+      const carteira = consolidarCarteiraClientes();
+      const cli = carteira.find(c => c.chave === chave);
+      if (!cli) return;
+
+      document.getElementById('modalClienteNome').textContent = `${cli.codigo && cli.codigo !== '00000000' ? cli.codigo + ' - ' : ''}${cli.nome}`;
+      document.getElementById('modalClienteSub').textContent = `${cli.municipio} ${cli.cpf ? '• CPF/CNPJ: ' + cli.cpf : ''}`;
+
+      const itensBase = cli.itensAnterior.length > 0 ? cli.itensAnterior : cli.itensAtual;
+      const itensOrdenados = [...itensBase].sort((a, b) => a.mes.localeCompare(b.mes));
+      const linhasHTML = itensOrdenados.map(it => {
+        const est = verificarProdutoNoEstoque(it.produto, it.codProd);
+        let tagEst = '<span class="text-slate-400">-</span>';
+        if (est.importado) {
+          tagEst = est.disponivel
+            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">Em Estoque (${est.saldo} ${est.unidade})</span>`
+            : `<span class="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold text-[10px]">Sem Estoque</span>`;
+        }
+        return `
+          <tr class="border-b border-slate-100">
+            <td class="py-1.5 px-2 font-mono text-[11px]">${it.data}</td>
+            <td class="py-1.5 px-2 font-semibold text-slate-800">${it.produto}</td>
+            <td class="py-1.5 px-2 text-center">${tagEst}</td>
+            <td class="py-1.5 px-2 text-right">${it.qtd} ${it.unidade}</td>
+            <td class="py-1.5 px-2 text-right font-bold text-emerald-800">${formatarMoeda(it.total)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const badgeVarModal = formatarBadgeVariacao(cli.totalAnterior, cli.totalAtual);
+
+      document.getElementById('modalClienteConteudo').innerHTML = `
+        <div class="grid grid-cols-3 gap-3 text-center">
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Total Ano Anterior</span>
+            <span class="text-sm font-extrabold text-slate-800 mt-1 block">${formatarMoeda(cli.totalAnterior)}</span>
+          </div>
+          <div class="p-3 bg-sky-50 border border-sky-200 rounded-xl">
+            <span class="text-[10px] font-bold text-sky-600 uppercase block">Total Ano Atual</span>
+            <span class="text-sm font-extrabold text-sky-800 mt-1 block">${formatarMoeda(cli.totalAtual)}</span>
+            ${badgeVarModal}
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+            <span class="text-[10px] font-bold text-emerald-600 uppercase block">Frequência</span>
+            <span class="text-sm font-extrabold text-emerald-800 mt-1 block">${cli.notasSet.size} Nota(s)</span>
+          </div>
+        </div>
+        <div>
+          <h4 class="font-bold text-slate-800 mb-2">Histórico Detalhado de Itens Comprados & Disponibilidade em Estoque:</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden max-h-64 overflow-y-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-[10px] uppercase font-bold text-slate-600">
+                <tr>
+                  <th class="py-2 px-2">Data</th>
+                  <th class="py-2 px-2">Produto</th>
+                  <th class="py-2 px-2 text-center">Estoque Atual</th>
+                  <th class="py-2 px-2 text-right">Qtd</th>
+                  <th class="py-2 px-2 text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>${linhasHTML || '<tr><td colspan="5" class="p-4 text-center text-slate-400">Sem registros</td></tr>'}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btnZapClienteModal').onclick = () => enviarZapCliente(cli.chave);
+      document.getElementById('modalCliente').classList.remove('hidden');
+    }
+
+    function fecharModalCliente() {
+      document.getElementById('modalCliente').classList.add('hidden');
+    }
+
+    function enviarZapCliente(chave) {
+      const mesFiltro = document.getElementById('filtroMes')?.value || '';
+      const carteira = consolidarCarteiraClientes();
+      const cli = carteira.find(c => c.chave === chave);
+      if (!cli) return;
+
+      const fonte = cli.itensAnterior.length > 0 ? cli.itensAnterior : cli.itensAtual;
+      const itensBase = fonte.filter(it => !mesFiltro || it.mes === mesFiltro);
+      const listaItens = (itensBase.length > 0 ? itensBase : fonte);
+
+      const unicos = [...new Set(listaItens.map(i => i.produto))];
+      const emEstoque = unicos.filter(nome => verificarProdutoNoEstoque(nome, '').disponivel);
+      const listaFinal = (emEstoque.length > 0 ? emEstoque : unicos).slice(0, 4).join(', ');
+
+      const primeiroNome = cli.nome.split(' ')[0];
+      const padraoMsg = 'Olá *{CLIENTE}*, tudo bem? Aqui é da *Terra Fértil*! Vimos aqui no nosso histórico que nessa época você costuma utilizar *{PRODUTOS}*. Já estamos com esses produtos disponíveis a pronta-entrega no estoque com condições especiais. Posso te mandar uma cotação sem compromisso?';
+      const template = document.getElementById('templateMensagemZap')?.value || padraoMsg;
+
+      const msg = template
+        .replace(/\{CLIENTE\}/g, primeiroNome)
+        .replace(/\{PRODUTOS\}/g, listaFinal || 'insumos agrícolas');
+
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function alternarClienteCampanha(chave, event) {
+      if (event) event.stopPropagation();
+      if (selecionadosCampanha.has(chave)) selecionadosCampanha.delete(chave);
+      else selecionadosCampanha.add(chave);
+      atualizarContadoresTopo();
+    }
+
+    function abrirModalCampanha() {
+      const modal = document.getElementById('modalCampanha');
+      const lista = document.getElementById('listaClientesCampanha');
+      const carteira = consolidarCarteiraClientes();
+      const selec = carteira.filter(c => selecionadosCampanha.has(c.chave));
+
+      if (selec.length === 0) {
+        lista.innerHTML = '<div class="p-6 text-center text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">Marque os clientes na primeira coluna da tabela para montar sua lista de disparos do dia.</div>';
+      } else {
+        lista.innerHTML = selec.map(c => `
+          <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-800">${c.nome}</div>
+              <div class="text-[11px] text-slate-500">${c.propriedade} &bull; ${c.municipio}</div>
+            </div>
+            <button onclick="enviarZapCliente('${c.chave}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs flex items-center gap-1 cursor-pointer">
+              <i class="fa-brands fa-whatsapp"></i> Chamar
+            </button>
+          </div>
+        `).join('');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalCampanha() {
+      document.getElementById('modalCampanha').classList.add('hidden');
+    }
+
+    function toggleModoEscuro() {
+      document.body.classList.toggle('dark-mode');
+      const isDark = document.body.classList.contains('dark-mode');
+      localStorage.setItem('agroprospeccao_dark', isDark ? 'true' : 'false');
+    }
+
+    function exportarBackup() {
+      const pacote = {
+        vendas: baseVendas,
+        estoque: estoqueAtual,
+        carteira: carteiraOficial,
+        carteiraAnterior: carteiraMesPassado
+      };
+      const blob = new Blob([JSON.stringify(pacote)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_agroprospeccao_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function restaurarBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data && data.vendas && Array.isArray(data.vendas.anterior)) {
+            baseVendas = data.vendas;
+            if (data.estoque) estoqueAtual = data.estoque;
+            if (data.carteira) carteiraOficial = data.carteira;
+            if (data.carteiraAnterior) carteiraMesPassado = data.carteiraAnterior;
+          } else if (data && Array.isArray(data.anterior)) {
+            baseVendas = data;
+          }
+          await salvarBase();
+          await salvarEstoque();
+          await salvarCarteiraOficial();
+          await salvarCarteiraMesPassado();
+          atualizarContadoresTopo();
+          popularDropdownMunicipios();
+          aplicarFiltros();
+          alert("Backup restaurado e salvo com sucesso!");
+        } catch (err) {
+          alert("Arquivo inválido.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportarCSVProspeccao() {
+      const listaExport = ultimaListaFiltrada.length > 0 ? ultimaListaFiltrada : consolidarCarteiraClientes();
+      let csv = "Codigo,Cliente,Regiao,Status Carteira,Saiu da Carteira Anterior,Total Ano Anterior,Total Ano Atual,Variacao (%)\n";
+      listaExport.forEach(c => {
+        const pct = calcularVariacaoPercentual(c.totalAnterior, c.totalAtual);
+        const pctStr = pct !== null ? pct.toFixed(1) + '%' : 'Novo';
+        const saiuCA = c.saiuDesdeMesPassado ? 'SIM' : 'NAO';
+        csv += `"${c.codigo}","${c.nome}","${c.municipio}","${c.movimentacao}","${saiuCA}",${c.totalAnterior.toFixed(2)},${c.totalAtual.toFixed(2)},"${pctStr}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const sufixo = document.getElementById('filtroStatus')?.value.toLowerCase() || 'geral';
+      a.download = `clientes_${sufixo}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    async function limparBaseDados() {
+      if (!confirm("Deseja apagar os dados de vendas importados? (Seu Estoque e Carteiras serão mantidos)")) return;
+      baseVendas = { anterior: [], atual: [] };
+      selecionadosCampanha.clear();
+      await salvarBase();
+      atualizarContadoresTopo();
+      popularDropdownMunicipios();
+      aplicarFiltros();
+    }
+
+    window.onload = async () => {
+      if (localStorage.getItem('agroprospeccao_dark') === 'true') toggleModoEscuro();
+      
+      const vendasSalvas = await lerDoDB('baseVendas');
+      if (vendasSalvas && Array.isArray(vendasSalvas.anterior)) {
+        baseVendas = vendasSalvas;
+      }
+
+      const estSalvo = await lerDoDB('estoqueAtual');
+      if (estSalvo && Array.isArray(estSalvo.itens)) {
+        estoqueAtual = estSalvo;
+      }
+
+      const cartSalva = await lerDoDB('carteiraOficial');
+      if (cartSalva && Array.isArray(cartSalva.clientes)) {
+        carteiraOficial = cartSalva;
+      }
+
+      const cartAntSalva = await lerDoDB('carteiraMesPassado');
+      if (cartAntSalva && Array.isArray(cartAntSalva.clientes)) {
+        carteiraMesPassado = cartAntSalva;
+      }
+
+      atualizarContadoresTopo();
+      popularDropdownMunicipios();
+      aplicarFiltros();
+    };
+  </script>
+</body>
+</html>
